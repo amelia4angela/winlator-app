@@ -10,7 +10,7 @@ import androidx.preference.PreferenceManager;
 import java.util.Locale;
 
 public class LocaleHelper {
-    private static final String[] supportedLocales = {"en_US", "pt_BR", "ru_RU"};
+    private static final String[] supportedLocales = {"en_US", "pt_BR", "ru_RU", "zh_CN"};
 
     public static int getLocaleIndex(Context context) {
         Configuration configuration = context.getResources().getConfiguration();
@@ -28,7 +28,11 @@ public class LocaleHelper {
         int index = preferences.getInt("lc_index", -1);
 
         if (index < 0 || index >= supportedLocales.length) return context;
-        Locale locale = new Locale(supportedLocales[index].substring(0, 2));
+        String localeTag = supportedLocales[index];
+        int separator = localeTag.indexOf('_');
+        Locale locale = separator > 0 ?
+            new Locale(localeTag.substring(0, separator), localeTag.substring(separator + 1)) :
+            new Locale(localeTag);
         Locale.setDefault(locale);
 
         Configuration configuration = context.getResources().getConfiguration();
