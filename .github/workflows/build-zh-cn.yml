@@ -39,6 +39,14 @@ jobs:
           yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
           "$SDKM" --sdk_root="$SDK" --install "platforms;android-35" "build-tools;34.0.0" "ndk;24.0.8215888" "cmake;3.22.1"
 
+      - name: Install rootfs patch tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq locales libx11-data zstd xz-utils > /dev/null
+
+      - name: Patch rootfs with Chinese fonts and locale
+        run: |
+          bash chinese/fetch-fonts.sh
+          ZSTD_LEVEL=19 bash chinese/patch-rootfs.sh app/src/main/assets
+
       - name: Grant execute permission to Gradle wrapper
         run: chmod +x ./gradlew
 
