@@ -18,7 +18,8 @@ PIN="f8d157532fbfaeda587e826d4cd5b21a49186f7c"
 BASE="https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@${PIN}/Sans/OTF/SimplifiedChinese"
 
 # 保留的 Unicode 区块：基本拉丁 / 拉丁补充 / 常用标点 / CJK 标点 / 部首区 / 汉字 / 全角
-UNICODES="U+0020-007E,U+00A0-00FF,U+2000-206F,U+2E80-2EFF,U+3000-303F,U+4E00-9FFF,U+FE30-FE4F,U+FF00-FFEF"
+# 也含 日文假名 / CJK 扩展 A（生僻字），不然日文游戏与生僻字仍会豆腐块
+UNICODES="U+0020-007E,U+00A0-00FF,U+2000-206F,U+2E80-2EFF,U+3000-303F,U+3040-30FF,U+31F0-31FF,U+4E00-9FFF,U+FE30-FE4F,U+FF00-FFEF"
 
 declare -A SHA=(
   [NotoSansCJKsc-Regular.otf]=2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b
