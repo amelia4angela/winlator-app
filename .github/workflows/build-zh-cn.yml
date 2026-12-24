@@ -3,6 +3,8 @@ name: Build zh-CN APK
 on:
   push:
     branches: [ zh-cn ]
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 jobs:
