@@ -35,9 +35,31 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Verify zh-rCN resources in APK
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          ls -lh "$APK"
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          AAPT2="$(ls "$SDK"/build-tools/*/aapt2 | tail -1)"
+          {
+            echo "=== aapt2 badging ==="
+            "$AAPT2" dump badging "$APK" | grep -E "^package|application-label:|locales" || true
+            echo "=== zh-rCN value count ==="
+            "$AAPT2" dump resources "$APK" | grep -c "(zh-rCN)" || true
+            echo "=== zh-rCN samples ==="
+            "$AAPT2" dump resources "$APK" | grep -m 25 "(zh-rCN)" || true
+          } | tee zh-cn-verify.txt
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: winlator-zh-cn-debug
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: zh-cn-verify
+          path: zh-cn-verify.txt
           if-no-files-found: error
