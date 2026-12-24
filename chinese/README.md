@@ -21,7 +21,8 @@
 - `patch-rootfs.sh` — 解包/注入/重打包三个 `.tzst`（`ZSTD_LEVEL` 默认 9，CI 用 19）
 - `reg-patch.py` — 给 `.wine/system.reg` 打字体注册/替换补丁（幂等）
 - `69-noto-cjk.conf` — fontconfig 中文别名
-- `fonts/` — 子集化后的两份字体（OFL 1.1，见 `fonts/LICENSE-NOTO.txt`）
+- `fonts/` — 子集化后的两份字体（OFL 1.1，见 `fonts/LICENSE-NOTO.txt`）：拉丁 + 标点 + CJK 汉字区 + 日文假名；
+  不含 CJK 扩展 A（生僻字）——需要的话在 `fetch-fonts.sh` 的 `UNICODES` 加 `U+3400-4DBF` 重跑即可（约 +1MB/份）
 
 ## 本地构建怎么用
 
