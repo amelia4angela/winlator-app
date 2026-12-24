@@ -116,12 +116,30 @@ public class Keyboard {
             }
         }
         else if (action == KeyEvent.ACTION_MULTIPLE) {
+            // 输入法一次提交多个字符时要逐字注入，否则只有单字符能生效（上游限制）。
+            // 每个字符：按下 → 30ms 后抬起，下一个字符再隔 60ms，避免自定义 keycode 复用时被忽略。
             String chars = event.getCharacters();
-            if (chars != null && chars.length() == 1) {
-                int keysym = chars.charAt(0);
-                XKeycode xKeycode = getCustomXKeycodeForKeysym(keysym);
-                xServer.injectKeyPress(xKeycode, keysym);
-                AppUtils.runDelayed(() -> xServer.injectKeyRelease(xKeycode), 30);
+            if (chars != null && !chars.isEmpty()) {
+                int index = 0;
+                for (int i = 0; i < chars.length(); ) {
+                    final int keysym = chars.codePointAt(i);
+                    i += Character.charCount(keysym);
+                    if (keysym <= 0) continue;
+                    final long delay = index * 60L;
+                    index++;
+                    if (delay == 0) {
+                        XKeycode xKeycode = getCustomXKeycodeForKeysym(keysym);
+                        xServer.injectKeyPress(xKeycode, keysym);
+                        AppUtils.runDelayed(() -> xServer.injectKeyRelease(xKeycode), 30);
+                    }
+                    else {
+                        AppUtils.runDelayed(() -> {
+                            XKeycode xKeycode = getCustomXKeycodeForKeysym(keysym);
+                            xServer.injectKeyPress(xKeycode, keysym);
+                            AppUtils.runDelayed(() -> xServer.injectKeyRelease(xKeycode), 30);
+                        }, delay);
+                    }
+                }
             }
         }
         return true;

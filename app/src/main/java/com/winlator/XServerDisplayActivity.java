@@ -136,6 +136,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     public int frameRatingWindowId = -1;
     private Win32AppWorkarounds win32AppWorkarounds;
     private String screenEffectProfile;
+    private ProxyEditView hiddenEditText;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -325,6 +326,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     @Override
     public void onPause() {
+        if (hiddenEditText != null) hiddenEditText.hideInputMethod();
         ForegroundService.onPauseSession(this);
         super.onPause();
         if (environment != null && !isInPictureInPictureMode()) {
@@ -362,7 +364,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         final GLRenderer renderer = xServerView.getRenderer();
         switch (item.getItemId()) {
             case R.id.menu_item_keyboard:
-                AppUtils.showKeyboard(this);
+                if (hiddenEditText != null) hiddenEditText.showInputMethod(true);
+                else AppUtils.showKeyboard(this);
                 drawerLayout.closeDrawers();
                 break;
             case R.id.menu_item_input_controls:
@@ -581,6 +584,14 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     private void setupUI() {
         FrameLayout rootView = findViewById(R.id.FLXServerDisplay);
+
+        // 屏幕外的隐藏输入框：承接输入法（中文输入法）的文本，再转成 X11 按键
+        hiddenEditText = new ProxyEditView(this);
+        hiddenEditText.setAlpha(0f);
+        hiddenEditText.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        FrameLayout.LayoutParams hiddenParams = new FrameLayout.LayoutParams(1, 1);
+        hiddenParams.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+        rootView.addView(hiddenEditText, hiddenParams);
         xServerView = new XServerView(this, xServer);
         final GLRenderer renderer = xServerView.getRenderer();
         renderer.setCursorVisible(false);
