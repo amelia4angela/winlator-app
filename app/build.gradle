@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+def zhStoreFile = System.getenv("ZH_KEYSTORE_FILE")
+def hasZhKeystore = zhStoreFile != null && file(zhStoreFile).exists()
+
 android {
     namespace 'com.winlator'
     compileSdk 35
@@ -12,6 +15,18 @@ android {
         versionName "11.3"
     }
 
+    signingConfigs {
+        if (hasZhKeystore) {
+            zh {
+                storeFile file(zhStoreFile)
+                storeType 'PKCS12'
+                storePassword System.getenv("ZH_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ZH_KEY_ALIAS")
+                keyPassword System.getenv("ZH_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled true
@@ -19,6 +34,10 @@ android {
 
             ndk {
                 abiFilters 'arm64-v8a'
+            }
+
+            if (hasZhKeystore) {
+                signingConfig signingConfigs.zh
             }
         }
     }
