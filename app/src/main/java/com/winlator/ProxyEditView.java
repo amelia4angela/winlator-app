@@ -26,6 +26,14 @@ public class ProxyEditView extends AppCompatEditText {
 
     private InputMethodManager mInputMethodManager;
     private XServerDisplayActivity mActivity;
+    // 输入法（如搜狗预测模式）同步隐藏输入框文本时置位，这段时间的文本变化不转发给 Wine
+    private boolean silentChanges = false;
+    // 防止 handleKeyEvent → dispatchKeyEvent → 再次回调造成递归
+    private boolean forwarding = false;
+
+    public void setSilentChanges(boolean silent) {
+        silentChanges = silent;
+    }
 
     public ProxyEditView(Context context) {
         super(context);
@@ -60,6 +68,17 @@ public class ProxyEditView extends AppCompatEditText {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (silentChanges) return;
+
+                if (count == 0) {
+                    // 退格：隐藏框里少了 before 个字符，就往 Wine 发同样数量的 Backspace
+                    // （输入法软键盘的退格只作用于自己的 EditText，上游没有任何转发）
+                    if (before > 0 && !hasComposingText()) {
+                        for (int i = 0; i < before; i++) sendKeyCode(KeyEvent.KEYCODE_DEL);
+                    }
+                    return;
+                }
+
                 String text = s.subSequence(start, start + count).toString();
                 if (text.equals("\n")) {
                     sendEnterKey();
@@ -82,7 +101,7 @@ public class ProxyEditView extends AppCompatEditText {
 
     @Override
     public InputConnection onCreateInputConnection(@NonNull EditorInfo outAttrs) {
-        return new ProxyConnectionWrapper(this.getContext(), super.onCreateInputConnection(outAttrs), true);
+        return new ProxyConnectionWrapper(this, super.onCreateInputConnection(outAttrs), true);
     }
 
     private boolean hasComposingText() {
@@ -113,11 +132,17 @@ public class ProxyEditView extends AppCompatEditText {
     }
 
     private void cleanInput() {
-        if (this.length() > 0) {
-            this.setText("");
+        setSilentChanges(true);
+        try {
+            if (this.length() > 0) {
+                this.setText("");
+            }
+            this.setSelection(0);
+            this.clearComposingText();
         }
-        this.setSelection(0);
-        this.clearComposingText();
+        finally {
+            setSilentChanges(false);
+        }
     }
 
     private void innerShowInputMethod() {
@@ -136,7 +161,20 @@ public class ProxyEditView extends AppCompatEditText {
     }
 
     private boolean handleKeyEvent(KeyEvent event) {
-        return mActivity.dispatchKeyEvent(event);
+        if (forwarding) return false;
+        forwarding = true;
+        try {
+            return mActivity.dispatchKeyEvent(event);
+        }
+        finally {
+            forwarding = false;
+        }
+    }
+
+    private void sendKeyCode(int keyCode) {
+        long now = SystemClock.uptimeMillis();
+        handleKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
+        handleKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
     }
 
     private void sendEnterKey() {

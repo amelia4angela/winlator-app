@@ -50,12 +50,12 @@ for f in NotoSansCJKsc-Regular.otf NotoSansCJKsc-Bold.otf; do
   python3 -m fontTools.subset "$full" --unicodes="$UNICODES" --layout-features='' --output-file="$out.part"
   mv "$out.part" "$out"
 
-  # 断言子集里真的有汉字（中/文/龙/。）
+  # 断言子集里真的有汉字（中/文/龙/。）与假名（あ/ア）
   python3 - "$out" <<'PY'
 import sys
 from fontTools.ttLib import TTFont
 cmap = TTFont(sys.argv[1]).getBestCmap()
-missing = [hex(c) for c in (0x4E2D, 0x6587, 0x9F99, 0x3002) if c not in cmap]
+missing = [hex(c) for c in (0x4E2D, 0x6587, 0x9F99, 0x3002, 0x3042, 0x30A2) if c not in cmap]
 if missing:
     print("!!! 子集缺字:", missing); sys.exit(1)
 print("      子集校验 OK：", len(cmap), "个码位")

@@ -3,7 +3,6 @@ package com.winlator;
 // 移植自 quan-xiao/winlator-plus（GPL-3.0，与原仓库同许可）：
 // 处理搜狗等输入法在「预测/联想」模式下的退格与候选词提交事件。
 
-import android.content.Context;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.inputmethod.InputConnection;
@@ -24,16 +23,18 @@ public class ProxyConnectionWrapper extends InputConnectionWrapper {
      */
     private static String SOU_GOU_NAME_PREFIX = "com.sohu.inputmethod.sogou";
     private static String SOU_GOU_NAME_SUFFIX = ".SogouIME";
+    private final ProxyEditView view;
     private boolean generateDelEvent = false;
     private int lastComposingTextLength = 0;
     private boolean inComposingMode = false;
 
-    public ProxyConnectionWrapper(Context context, InputConnection target, boolean mutable) {
+    public ProxyConnectionWrapper(ProxyEditView view, InputConnection target, boolean mutable) {
         super(target, mutable);
+        this.view = view;
 
         // 在构造函数中获取输入法 id 信息（个别 ROM 读不到时保持默认，不影响其它输入法）
         try {
-            String inputId = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+            String inputId = Settings.Secure.getString(view.getContext().getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
             if (inputId != null && (inputId.startsWith(SOU_GOU_NAME_PREFIX) || inputId.endsWith(SOU_GOU_NAME_SUFFIX))) {
                 generateDelEvent = true;
             }
@@ -117,7 +118,14 @@ public class ProxyConnectionWrapper extends InputConnectionWrapper {
         lastComposingTextLength = 0;
     }
 
+    // 输入法自己做的文本同步删除：不能让 ProxyEditView 当成用户退格转发给 Wine
     private boolean keyBackIntercepted(int len) {
-        return super.deleteSurroundingText(len, 0);
+        view.setSilentChanges(true);
+        try {
+            return super.deleteSurroundingText(len, 0);
+        }
+        finally {
+            view.setSilentChanges(false);
+        }
     }
 }
