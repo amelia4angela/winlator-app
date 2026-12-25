@@ -1,16 +1,28 @@
 [
     {
-        "id": "firefox",
-        "name": "Firefox ESR",
+        "id": "palemoon",
+        "name": "Pale Moon",
         "category": "浏览器",
-        "desc": "容器内浏览器 · 中文界面 · 静默安装",
-        "icon": "https://www.mozilla.org/apple-touch-icon.png",
-        "initial": "F",
-        "color": "#ff7139",
-        "url": "https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=win64&lang=zh-CN",
-        "fileName": "FirefoxSetup.exe",
-        "args": "-ms",
-        "installPath": "Program Files/Mozilla Firefox/firefox.exe"
+        "desc": "轻量 Firefox 系浏览器（x64，36MB）· 比 Firefox ESR 省资源",
+        "icon": "https://www.palemoon.org/favicon.ico",
+        "initial": "P",
+        "color": "#3d6fd6",
+        "url": "https://rm-eu.palemoon.org/release/palemoon-35.1.1.win64.installer.exe",
+        "fileName": "palemoon-35.1.1.win64.installer.exe",
+        "args": "",
+        "installPath": "Program Files/Pale Moon/palemoon.exe"
+    },
+    {
+        "id": "netsurf",
+        "name": "NetSurf（超轻）",
+        "category": "浏览器",
+        "desc": "8MB 超轻量浏览器 · 只适合简单网页",
+        "initial": "N",
+        "color": "#5b8def",
+        "url": "https://download.netsurf-browser.org/netsurf/releases/pre-built/windows/3.11-netsurf.exe",
+        "fileName": "netsurf-3.11.exe",
+        "args": "",
+        "installPath": ""
     },
     {
         "id": "steam",
