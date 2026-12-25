@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 
 import com.winlator.MainActivity;
 import com.winlator.R;
+import com.winlator.core.AnimeWallpaper;
 import com.winlator.core.AppUtils;
 import com.winlator.core.FileUtils;
 import com.winlator.core.ImageUtils;
@@ -83,6 +84,7 @@ public class ImagePickerView extends View implements View.OnClickListener {
     @Override
     public void onClick(View anchor) {
         final Context context = getContext();
+        final MainActivity activity = (MainActivity)context;
         final File userWallpaperFile = WineThemeManager.getUserWallpaperFile(context);
 
         LayoutInflater inflater = LayoutInflater.from(context);
@@ -120,9 +122,19 @@ public class ImagePickerView extends View implements View.OnClickListener {
             llImageList.addView(itemView);
         }
 
+        View animeButton = view.findViewById(R.id.BTAnime);
+        animeButton.setOnClickListener((v) -> {
+            popupWindow[0].dismiss();
+            AnimeWallpaper.download(activity, userWallpaperFile, (success) -> {
+                if (success) {
+                    selectedSource = "user-wallpaper";
+                    invalidate();
+                }
+            });
+        });
+
         View browseButton = view.findViewById(R.id.BTBrowse);
         browseButton.setOnClickListener((v) -> {
-            MainActivity activity = (MainActivity)context;
             Intent intent = new Intent(Intent.ACTION_PICK);
             intent.setType("image/*");
             activity.setOpenFileCallback((data) -> {

@@ -303,6 +303,9 @@
     <string name="present_mode">呈现模式</string>
     <string name="async_pipeline_creation">异步管线创建</string>
     <string name="file_location">文件位置</string>
+    <string name="anime_wallpaper">二次元壁纸</string>
+    <string name="anime_wallpaper_downloading">正在下载壁纸…</string>
+    <string name="anime_wallpaper_failed">获取壁纸失败（请检查网络）</string>
     <string name="rootfs_documents_title">LumiBox 容器 Home</string>
     <string name="rootfs_documents_summary">Wine rootfs 里的 /home/xuser 目录</string>
     <string name="game_compat">游戏兼容性</string>

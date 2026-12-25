@@ -367,6 +367,9 @@
     <string name="present_mode">Present Mode</string>
     <string name="async_pipeline_creation">Async pipeline creation</string>
     <string name="file_location">File Location</string>
+    <string name="anime_wallpaper">Anime wallpaper</string>
+    <string name="anime_wallpaper_downloading">Downloading wallpaper…</string>
+    <string name="anime_wallpaper_failed">Failed to get wallpaper (check network)</string>
     <string name="rootfs_documents_title">LumiBox container home</string>
     <string name="rootfs_documents_summary">/home/xuser inside the Wine rootfs</string>
     <string name="game_compat">Game compatibility</string>

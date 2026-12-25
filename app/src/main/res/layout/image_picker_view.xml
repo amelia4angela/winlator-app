@@ -21,4 +21,12 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:text="@string/browse" />
+
+    <Button
+        style="@style/ButtonNeutral"
+        android:id="@+id/BTAnime"
+        android:layout_width="130dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="@string/anime_wallpaper" />
 </LinearLayout>
