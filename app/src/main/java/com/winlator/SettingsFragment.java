@@ -14,6 +14,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -43,7 +44,9 @@ import com.winlator.container.ContainerManager;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.contentdialog.GamepadPlayerConfigDialog;
 import com.winlator.contentdialog.SoundFontTestDialog;
+import com.winlator.core.AnimeWallpaper;
 import com.winlator.core.AppUtils;
+import com.winlator.core.AppWallpaper;
 import com.winlator.core.ArrayUtils;
 import com.winlator.core.Callback;
 import com.winlator.core.DefaultVersion;
@@ -93,6 +96,10 @@ public class SettingsFragment extends Fragment {
         ((AppCompatActivity)getActivity()).getSupportActionBar().setTitle(R.string.settings);
     }
 
+    private void refreshAppWallpaper() {
+        if (getActivity() instanceof MainActivity) ((MainActivity)getActivity()).applyAppWallpaper();
+    }
+
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == MainActivity.OPEN_FILE_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
@@ -132,6 +139,22 @@ public class SettingsFragment extends Fragment {
         final RadioGroup rgAppTheme = view.findViewById(R.id.RGAppTheme);
         final int oldAppThemeId = preferences.getInt("app_theme", APP_THEME_DARK) == APP_THEME_DARK ? R.id.RBDark : R.id.RBLight;
         rgAppTheme.check(oldAppThemeId);
+
+        final Button btAppWallpaperRandom = view.findViewById(R.id.BTAppWallpaperRandom);
+        btAppWallpaperRandom.setOnClickListener((v) -> {
+            AnimeWallpaper.download(getActivity(), AppWallpaper.getFile(context), (success) -> {
+                if (success) {
+                    refreshAppWallpaper();
+                    AppUtils.showToast(context, R.string.anime_wallpaper_done);
+                }
+            });
+        });
+
+        final Button btAppWallpaperClear = view.findViewById(R.id.BTAppWallpaperClear);
+        btAppWallpaperClear.setOnClickListener((v) -> {
+            AppWallpaper.clear(context);
+            refreshAppWallpaper();
+        });
 
         final CheckBox cbMoveCursorToTouchpoint = view.findViewById(R.id.CBMoveCursorToTouchpoint);
         cbMoveCursorToTouchpoint.setChecked(preferences.getBoolean("move_cursor_to_touchpoint", false));

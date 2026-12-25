@@ -48,10 +48,22 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private Fragment currentFragment;
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        applyAppWallpaper();
+    }
+
+    public void applyAppWallpaper() {
+        com.winlator.core.AppWallpaper.apply(findViewById(R.id.FLFragmentContainer));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         AppUtils.setActivityTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
+
+        applyAppWallpaper();
 
         drawerLayout = findViewById(R.id.DrawerLayout);
         NavigationView navigationView = findViewById(R.id.NavigationView);

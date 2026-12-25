@@ -278,6 +278,34 @@
                             android:text="@string/dark" />
                     </RadioGroup>
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/app_wallpaper" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            style="@style/ButtonNeutral"
+                            android:id="@+id/BTAppWallpaperRandom"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/anime_wallpaper" />
+
+                        <Button
+                            style="@style/ButtonNeutral"
+                            android:id="@+id/BTAppWallpaperClear"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/app_wallpaper_clear" />
+                    </LinearLayout>
+
                     <CheckBox
                         android:id="@+id/CBOpenAndroidBrowserFromWine"
                         android:layout_width="wrap_content"

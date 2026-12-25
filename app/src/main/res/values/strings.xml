@@ -367,6 +367,9 @@
     <string name="present_mode">Present Mode</string>
     <string name="async_pipeline_creation">Async pipeline creation</string>
     <string name="file_location">File Location</string>
+    <string name="app_wallpaper">App wallpaper</string>
+    <string name="app_wallpaper_clear">Clear</string>
+    <string name="anime_wallpaper_done">Wallpaper updated</string>
     <string name="anime_wallpaper">Anime wallpaper</string>
     <string name="anime_wallpaper_downloading">Downloading wallpaper…</string>
     <string name="anime_wallpaper_failed">Failed to get wallpaper (check network)</string>
