@@ -369,9 +369,11 @@
     <string name="file_location">File Location</string>
     <string name="rootfs_documents_title">Winlator container home</string>
     <string name="rootfs_documents_summary">/home/xuser inside the Wine rootfs</string>
-    <string name="software_download">Download software</string>
-    <string name="confirm_download_software">Download and run the installer inside this container? (Internet required)</string>
-    <string name="downloading_software">Downloading…</string>
+    <string name="software_store">Software store</string>
+    <string name="store_install">Install</string>
+    <string name="store_reinstall">Reinstall</string>
+    <string name="store_downloading">Downloading…</string>
+    <string name="store_downloading_percent">Downloading %1$d%%</string>
     <string name="download_failed">Download failed</string>
     <string name="download_complete_launching">Downloaded, starting installer…</string>
 </resources>

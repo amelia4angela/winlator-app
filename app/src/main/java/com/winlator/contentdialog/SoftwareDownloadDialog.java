@@ -1,15 +1,20 @@
 package com.winlator.contentdialog;
 
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import com.winlator.R;
 import com.winlator.XServerDisplayActivity;
 import com.winlator.core.AppUtils;
 import com.winlator.core.FileUtils;
-import com.winlator.core.PreloaderDialog;
 import com.winlator.xenvironment.RootFS;
 
 import org.json.JSONArray;
@@ -23,9 +28,10 @@ import java.net.URL;
 import java.util.concurrent.Executors;
 
 /**
- * 常用软件按需下载：列出 assets/software_download.json 里的条目，点一下就用 Android 侧网络
- * 下载安装包到当前容器的 C:/users/xuser/Downloads，再通过 WinHandler 在 Wine 会话里启动安装程序。
- * 不预置任何二进制到 APK（APK 不变大），不装就不下载、不启动。
+ * 应用商店式界面：列出 assets/software_download.json 里的软件（图标方块、名称、分类、简介、安装按钮）。
+ * 点「安装」→ Android 侧网络下载安装包到当前容器 C:/users/xuser/Downloads → 通过 WinHandler 在
+ * 当前 Wine 会话里启动安装程序（.msi 走 msiexec）。APK 不预置任何安装包，不点不下载、不启动。
+ * 安装目录存在时按钮变成「重新安装」。
  */
 public class SoftwareDownloadDialog extends ContentDialog {
     private final XServerDisplayActivity activity;
@@ -33,7 +39,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
     public SoftwareDownloadDialog(final XServerDisplayActivity activity) {
         super(activity, R.layout.software_download_dialog);
         this.activity = activity;
-        setTitle(R.string.software_download);
+        setTitle(R.string.software_store);
         setIcon(R.drawable.icon_install);
         findViewById(R.id.BTConfirm).setVisibility(View.GONE);
 
@@ -43,41 +49,85 @@ public class SoftwareDownloadDialog extends ContentDialog {
             JSONArray items = new JSONArray(FileUtils.readString(activity, "software_download.json"));
             for (int i = 0; i < items.length(); i++) {
                 final JSONObject item = items.getJSONObject(i);
-                Button button = new Button(activity);
-                button.setText(item.getString("name"));
-                button.setAllCaps(false);
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                params.setMargins(0, 0, 0, (int)android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, 6, activity.getResources().getDisplayMetrics()));
-                button.setLayoutParams(params);
-                button.setOnClickListener((v) -> {
-                    ContentDialog.confirm(activity, R.string.confirm_download_software, () -> {
-                        dismiss();
-                        downloadAndInstall(item);
-                    });
-                });
-                listView.addView(button);
+                View row = LayoutInflater.from(activity).inflate(R.layout.software_store_item, listView, false);
+
+                TextView tvIcon = row.findViewById(R.id.TVIcon);
+                TextView tvName = row.findViewById(R.id.TVName);
+                TextView tvCategory = row.findViewById(R.id.TVCategory);
+                TextView tvDesc = row.findViewById(R.id.TVDesc);
+
+                String initial = item.optString("initial", "?");
+                tvIcon.setText(initial.toUpperCase());
+                GradientDrawable shape = new GradientDrawable();
+                shape.setShape(GradientDrawable.RECTANGLE);
+                shape.setCornerRadius(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10, activity.getResources().getDisplayMetrics()));
+                shape.setColor(parseColor(item.optString("color", "#607d8b")));
+                tvIcon.setBackground(shape);
+
+                tvName.setText(item.optString("name"));
+                tvCategory.setText(item.optString("category"));
+                tvDesc.setText(item.optString("desc"));
+
+                final Button actionButton = row.findViewById(R.id.BTAction);
+                final ProgressBar progressBar = row.findViewById(R.id.PBProgress);
+                actionButton.setText(isInstalled(item) ? R.string.store_reinstall : R.string.store_install);
+                actionButton.setOnClickListener((v) -> startInstall(item, actionButton, progressBar));
+
+                listView.addView(row);
             }
         }
         catch (Exception e) {
             AppUtils.showToast(activity, R.string.download_failed);
         }
+
+        setOnShowListener((d) -> {
+            Window window = getWindow();
+            if (window != null) {
+                int width = (int)(activity.getResources().getDisplayMetrics().widthPixels * 0.8f);
+                window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+        });
     }
 
-    private void downloadAndInstall(final JSONObject item) {
+    private static int parseColor(String color) {
+        try {
+            return android.graphics.Color.parseColor(color);
+        }
+        catch (Exception e) {
+            return 0xff607d8b;
+        }
+    }
+
+    private boolean isInstalled(JSONObject item) {
+        String installPath = item.optString("installPath", "");
+        if (installPath.isEmpty()) return false;
+        File driveC = new File(activity.getContainer().getRootDir(), ".wine/drive_c");
+        return new File(driveC, installPath).exists();
+    }
+
+    private void startInstall(final JSONObject item, final Button actionButton, final ProgressBar progressBar) {
         final String url = item.optString("url");
         final String fileName = item.optString("fileName");
         final String args = item.optString("args", "");
         final File downloadsDir = new File(activity.getContainer().getUserDir(), "Downloads");
         final File target = new File(downloadsDir, fileName);
 
-        final PreloaderDialog preloaderDialog = new PreloaderDialog(activity);
-        preloaderDialog.show(R.string.downloading_software);
+        actionButton.setEnabled(false);
+        actionButton.setText(R.string.store_downloading);
+        progressBar.setVisibility(View.VISIBLE);
+        progressBar.setProgress(0);
 
         Executors.newSingleThreadExecutor().execute(() -> {
-            final boolean success = download(url, target);
+            final boolean success = download(url, target, (percent) -> activity.runOnUiThread(() -> {
+                progressBar.setProgress(percent);
+                actionButton.setText(activity.getString(R.string.store_downloading_percent, percent));
+            }));
+
             activity.runOnUiThread(() -> {
-                preloaderDialog.close();
+                progressBar.setVisibility(View.GONE);
+                actionButton.setEnabled(true);
                 if (!success) {
+                    actionButton.setText(R.string.store_install);
                     AppUtils.showToast(activity, R.string.download_failed);
                     return;
                 }
@@ -89,12 +139,17 @@ public class SoftwareDownloadDialog extends ContentDialog {
                 else {
                     activity.getWinHandler().exec(winPath, args.isEmpty() ? null : args);
                 }
+                actionButton.setText(isInstalled(item) ? R.string.store_reinstall : R.string.store_install);
                 AppUtils.showToast(activity, R.string.download_complete_launching);
             });
         });
     }
 
-    private static boolean download(String url, File target) {
+    private interface ProgressCallback {
+        void onProgress(int percent);
+    }
+
+    private static boolean download(String url, File target, ProgressCallback callback) {
         try {
             target.getParentFile().mkdirs();
             String current = url;
@@ -115,10 +170,24 @@ public class SoftwareDownloadDialog extends ContentDialog {
                     }
                     if (status != HttpURLConnection.HTTP_OK) return false;
 
+                    final long total = connection.getContentLengthLong();
+                    long downloaded = 0;
+                    int lastPercent = -1;
+
                     try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(target)) {
                         byte[] buffer = new byte[65536];
                         int length;
-                        while ((length = in.read(buffer)) > 0) out.write(buffer, 0, length);
+                        while ((length = in.read(buffer)) > 0) {
+                            out.write(buffer, 0, length);
+                            downloaded += length;
+                            if (total > 0 && callback != null) {
+                                int percent = (int)(downloaded * 100 / total);
+                                if (percent != lastPercent) {
+                                    lastPercent = percent;
+                                    callback.onProgress(percent);
+                                }
+                            }
+                        }
                     }
                     return target.length() > 0;
                 }

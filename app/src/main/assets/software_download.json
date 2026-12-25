@@ -1,44 +1,86 @@
 [
     {
-        "name": "Firefox ESR（中文，容器内浏览器）",
+        "id": "firefox",
+        "name": "Firefox ESR",
+        "category": "浏览器",
+        "desc": "容器内浏览器 · 中文界面 · 静默安装",
+        "initial": "F",
+        "color": "#ff7139",
         "url": "https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=win64&lang=zh-CN",
         "fileName": "FirefoxSetup.exe",
-        "args": "-ms"
+        "args": "-ms",
+        "installPath": "Program Files/Mozilla Firefox/firefox.exe"
     },
     {
-        "name": "Steam",
-        "url": "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe",
-        "fileName": "SteamSetup.exe",
-        "args": "/S"
-    },
-    {
-        "name": "Epic Games Launcher",
-        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi",
-        "fileName": "EpicGamesLauncherInstaller.msi",
-        "args": ""
-    },
-    {
-        "name": "Ubisoft Connect",
-        "url": "https://static3.cdn.ubi.com/orbit/launcher_installer/UbisoftConnectInstaller.exe",
-        "fileName": "UbisoftConnectInstaller.exe",
-        "args": ""
-    },
-    {
-        "name": "Battle.net",
-        "url": "https://www.battle.net/download/getInstallerForGame?os=win&locale=zhCN&version=LIVE&gameProgram=BATTLENET_APP",
-        "fileName": "Battle.net-Setup.exe",
-        "args": ""
-    },
-    {
-        "name": "Chrome（企业版 MSI）",
+        "id": "chrome",
+        "name": "Chrome",
+        "category": "浏览器",
+        "desc": "企业版 MSI · 容器内浏览器",
+        "initial": "C",
+        "color": "#4285f4",
         "url": "https://dl.google.com/tag/s/dl/chrome/install/googlechromestandaloneenterprise64.msi",
         "fileName": "ChromeStandaloneSetup64.msi",
-        "args": ""
+        "args": "",
+        "installPath": "Program Files/Google/Chrome/Application/chrome.exe"
     },
     {
+        "id": "steam",
+        "name": "Steam",
+        "category": "游戏平台",
+        "desc": "Valve 游戏平台 · 静默安装",
+        "initial": "S",
+        "color": "#2f6fb5",
+        "url": "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe",
+        "fileName": "SteamSetup.exe",
+        "args": "/S",
+        "installPath": "Program Files (x86)/Steam/steam.exe"
+    },
+    {
+        "id": "epic",
+        "name": "Epic Games",
+        "category": "游戏平台",
+        "desc": "Epic Games Launcher · MSI 安装",
+        "initial": "E",
+        "color": "#4a4a4a",
+        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi",
+        "fileName": "EpicGamesLauncherInstaller.msi",
+        "args": "",
+        "installPath": "Program Files (x86)/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe"
+    },
+    {
+        "id": "ubisoft",
+        "name": "Ubisoft Connect",
+        "category": "游戏平台",
+        "desc": "育碧游戏平台",
+        "initial": "U",
+        "color": "#0070ff",
+        "url": "https://static3.cdn.ubi.com/orbit/launcher_installer/UbisoftConnectInstaller.exe",
+        "fileName": "UbisoftConnectInstaller.exe",
+        "args": "",
+        "installPath": "Program Files (x86)/Ubisoft/Ubisoft Game Launcher/UbisoftConnect.exe"
+    },
+    {
+        "id": "battlenet",
+        "name": "Battle.net",
+        "category": "游戏平台",
+        "desc": "暴雪战网客户端",
+        "initial": "B",
+        "color": "#148eff",
+        "url": "https://www.battle.net/download/getInstallerForGame?os=win&locale=zhCN&version=LIVE&gameProgram=BATTLENET_APP",
+        "fileName": "Battle.net-Setup.exe",
+        "args": "",
+        "installPath": "Program Files (x86)/Battle.net/Battle.net.exe"
+    },
+    {
+        "id": "7zip",
         "name": "7-Zip x64",
+        "category": "工具",
+        "desc": "压缩解压工具 · 静默安装",
+        "initial": "7",
+        "color": "#e8a33d",
         "url": "https://www.7-zip.org/a/7z2408-x64.exe",
         "fileName": "7z2408-x64.exe",
-        "args": "/S"
+        "args": "/S",
+        "installPath": "Program Files/7-Zip/7zFM.exe"
     }
 ]
