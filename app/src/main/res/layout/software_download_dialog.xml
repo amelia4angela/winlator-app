@@ -4,6 +4,30 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            style="@style/ButtonNeutral"
+            android:id="@+id/BTStoreAll"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:textSize="13sp"
+            android:text="@string/store_tab_all" />
+
+        <Button
+            style="@style/ButtonNeutral"
+            android:id="@+id/BTStoreInstalled"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:textSize="13sp"
+            android:text="@string/store_tab_installed" />
+    </LinearLayout>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"

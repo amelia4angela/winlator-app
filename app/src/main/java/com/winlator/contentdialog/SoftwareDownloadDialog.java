@@ -48,6 +48,8 @@ public class SoftwareDownloadDialog extends ContentDialog {
     private final XServerDisplayActivity activity;
     private final LinearLayout listView;
     private String shownCatalog;
+    private JSONArray catalog;
+    private boolean installedMode = false;
 
     public SoftwareDownloadDialog(final XServerDisplayActivity activity) {
         super(activity, R.layout.software_download_dialog);
@@ -57,6 +59,15 @@ public class SoftwareDownloadDialog extends ContentDialog {
         findViewById(R.id.BTConfirm).setVisibility(View.GONE);
 
         listView = findViewById(R.id.LLSoftwareList);
+
+        findViewById(R.id.BTStoreAll).setOnClickListener((v) -> {
+            installedMode = false;
+            if (catalog != null) renderItems(catalog);
+        });
+        findViewById(R.id.BTStoreInstalled).setOnClickListener((v) -> {
+            installedMode = true;
+            if (catalog != null) renderItems(catalog);
+        });
 
         JSONArray initial = readCachedCatalog();
         if (initial == null) initial = readAssetCatalog();
@@ -84,6 +95,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
 
     private void renderItems(JSONArray items) {
         listView.removeAllViews();
+        catalog = items;
         shownCatalog = items.toString();
 
         String currentCategory = null;
@@ -93,9 +105,11 @@ public class SoftwareDownloadDialog extends ContentDialog {
             final JSONObject item = items.optJSONObject(i);
             if (item == null || item.optString("name").isEmpty() || item.optString("url").isEmpty()) continue;
 
-            // 分类小标题：同一分类只出现一次
+            if (installedMode && !isInstalled(item)) continue;
+
+            // 分类小标题：同一分类只出现一次（已安装模式下不显示）
             String category = item.optString("category");
-            if (!category.isEmpty() && !category.equals(currentCategory)) {
+            if (!installedMode && !category.isEmpty() && !category.equals(currentCategory)) {
                 currentCategory = category;
                 TextView header = new TextView(activity);
                 header.setText(category);
@@ -133,15 +147,80 @@ public class SoftwareDownloadDialog extends ContentDialog {
                     }
                 });
             }
-            tvDesc.setText(item.optString("desc"));
+            tvDesc.setText(installedMode ? item.optString("installPath") : item.optString("desc"));
 
             final Button actionButton = row.findViewById(R.id.BTAction);
             final ProgressBar progressBar = row.findViewById(R.id.PBProgress);
-            actionButton.setText(isInstalled(item) ? R.string.store_reinstall : R.string.store_install);
-            actionButton.setOnClickListener((v) -> startInstall(item, actionButton, progressBar));
+            if (installedMode) {
+                actionButton.setText(R.string.store_uninstall);
+                actionButton.setOnClickListener((v) -> uninstall(item));
+            }
+            else {
+                actionButton.setText(isInstalled(item) ? R.string.store_reinstall : R.string.store_install);
+                actionButton.setOnClickListener((v) -> startInstall(item, actionButton, progressBar));
+            }
 
             listView.addView(row);
         }
+
+        if (installedMode && listView.getChildCount() == 0) {
+            TextView empty = new TextView(activity);
+            empty.setText(R.string.store_installed_empty);
+            empty.setTextColor(0xff8a8a8a);
+            empty.setTextSize(13);
+            empty.setPadding(dp * 2, dp * 12, 0, 0);
+            listView.addView(empty);
+        }
+    }
+
+    private File driveC() {
+        return new File(activity.getContainer().getRootDir(), ".wine/drive_c");
+    }
+
+    /** 在安装目录里找卸载程序（unins000.exe / Uninstall.exe / uninst.exe，含一级子目录） */
+    private String findUninstaller(String installPath) {
+        if (installPath == null || installPath.isEmpty()) return null;
+        File driveC = driveC();
+        File target = new File(driveC, installPath);
+        File dir = target.isDirectory() ? target : target.getParentFile();
+        if (dir == null || !dir.isDirectory()) return null;
+
+        String[] names = {"unins000.exe", "unins001.exe", "Uninstall.exe", "uninstall.exe", "uninst.exe"};
+        String found = searchUninstaller(dir, names, 0);
+        if (found == null) return null;
+        String root = driveC.getAbsolutePath();
+        String abs = found.substring(root.length() + 1).replace('/', '\\');
+        return "C:\\" + abs;
+    }
+
+    private static String searchUninstaller(File dir, String[] names, int depth) {
+        for (String name : names) {
+            File f = new File(dir, name);
+            if (f.isFile()) return f.getAbsolutePath();
+        }
+        if (depth >= 1) return null;
+        File[] children = dir.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (child.isDirectory()) {
+                    String found = searchUninstaller(child, names, depth + 1);
+                    if (found != null) return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void uninstall(final JSONObject item) {
+        ContentDialog.confirm(activity, R.string.store_uninstall_confirm, () -> {
+            String uninstaller = findUninstaller(item.optString("installPath", ""));
+            if (uninstaller == null) {
+                AppUtils.showToast(activity, R.string.store_uninstall_not_found);
+                return;
+            }
+            activity.getWinHandler().exec(uninstaller, "");
+            AppUtils.showToast(activity, R.string.store_uninstall_started);
+        });
     }
 
     private JSONArray readAssetCatalog() {
