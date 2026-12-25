@@ -367,8 +367,8 @@
     <string name="present_mode">Present Mode</string>
     <string name="async_pipeline_creation">Async pipeline creation</string>
     <string name="file_location">File Location</string>
-    <string name="contrast">Contrast</string>
-    <string name="accent_color">Accent color</string>
+    <string name="theme_contrast">Contrast</string>
+    <string name="theme_accent">Accent color</string>
     <string name="app_wallpaper">App wallpaper</string>
     <string name="app_wallpaper_clear">Clear</string>
     <string name="anime_wallpaper_done">Wallpaper updated</string>
