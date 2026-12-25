@@ -336,6 +336,7 @@
     <string name="game_compat_fix_pending">修复待验</string>
     <string name="software_store">软件商店</string>
     <string name="store_import">导入</string>
+    <string name="store_import_help">从手机里选一个安装包：.exe / .msi，或者带数据的 .zip（绿色软件、游戏目录）。zip 会先解压到 C:\\Downloads\\<名称>，再把里面找到的安装程序列出来让你选着运行。</string>
     <string name="import_installing">正在导入…</string>
     <string name="import_failed">导入失败（文件类型不支持？）</string>
     <string name="import_started">已启动安装程序…</string>
@@ -346,6 +347,8 @@
     <string name="store_uninstall_confirm">确认卸载该软件？会在容器里启动它的卸载程序。</string>
     <string name="store_uninstall_started">已启动卸载程序…</string>
     <string name="store_uninstall_not_found">没找到这个软件的卸载程序</string>
+    <string name="store_uninstall_delete_dir">没找到卸载程序。要直接删除它的安装目录吗？</string>
+    <string name="store_uninstall_deleted">安装目录已删除</string>
     <string name="store_installed_empty">没有检测到已安装的软件</string>
     <string name="store_install">安装</string>
     <string name="store_reinstall">重新安装</string>

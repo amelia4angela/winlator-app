@@ -400,6 +400,7 @@
     <string name="game_compat_fix_pending">Fix pending</string>
     <string name="software_store">Software store</string>
     <string name="store_import">Import</string>
+    <string name="store_import_help">Pick an installer from your phone: .exe, .msi, or a .zip bundle (game/data folders). A zip is extracted into C:\\Downloads\\<name> first, then the installers found inside are listed for you to run.</string>
     <string name="import_installing">Importing…</string>
     <string name="import_failed">Import failed (unsupported file?)</string>
     <string name="import_started">Installer started…</string>
@@ -410,6 +411,8 @@
     <string name="store_uninstall_confirm">Uninstall this program? Its uninstaller will run inside the container.</string>
     <string name="store_uninstall_started">Uninstaller started…</string>
     <string name="store_uninstall_not_found">No uninstaller found for this program</string>
+    <string name="store_uninstall_delete_dir">No uninstaller found. Delete its install folder instead?</string>
+    <string name="store_uninstall_deleted">Install folder deleted</string>
     <string name="store_installed_empty">No installed programs detected</string>
     <string name="store_install">Install</string>
     <string name="store_reinstall">Reinstall</string>

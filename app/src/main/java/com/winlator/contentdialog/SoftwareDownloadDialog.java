@@ -50,6 +50,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
     private String shownCatalog;
     private JSONArray catalog;
     private boolean installedMode = false;
+    private TextView installedToggle;
 
     public SoftwareDownloadDialog(final XServerDisplayActivity activity) {
         super(activity, R.layout.software_download_dialog);
@@ -60,18 +61,32 @@ public class SoftwareDownloadDialog extends ContentDialog {
 
         listView = findViewById(R.id.LLSoftwareList);
 
-        findViewById(R.id.BTStoreAll).setOnClickListener((v) -> {
-            installedMode = false;
-            if (catalog != null) renderItems(catalog);
-        });
-        findViewById(R.id.BTStoreInstalled).setOnClickListener((v) -> {
-            installedMode = true;
-            if (catalog != null) renderItems(catalog);
-        });
-        findViewById(R.id.BTStoreImport).setOnClickListener((v) -> {
-            dismiss();
-            if (activity != null) activity.startImportPackage();
-        });
+        // 页签放到标题栏右侧空白处：已安装/商店 切换 + 导入
+        LinearLayout titleBar = findViewById(R.id.LLTitleBar);
+        if (titleBar != null && titleBar.getChildCount() > 0 && titleBar.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout titleRow = (LinearLayout)titleBar.getChildAt(0);
+            View spacer = new View(activity);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            titleRow.addView(spacer);
+
+            installedToggle = makeTitleAction(activity.getString(R.string.store_tab_installed), (v) -> {
+                installedMode = !installedMode;
+                installedToggle.setText(installedMode ? R.string.store_tab_all : R.string.store_tab_installed);
+                if (catalog != null) renderItems(catalog);
+            });
+            titleRow.addView(installedToggle);
+
+            titleRow.addView(makeTitleAction(activity.getString(R.string.store_import), (v) -> {
+                ContentDialog dialog = new ContentDialog(activity);
+                dialog.setTitle(R.string.store_import);
+                dialog.setMessage(R.string.store_import_help);
+                dialog.setOnConfirmCallback(() -> {
+                    dismiss();
+                    activity.startImportPackage();
+                });
+                dialog.show();
+            }));
+        }
 
         JSONArray initial = readCachedCatalog();
         if (initial == null) initial = readAssetCatalog();
@@ -95,6 +110,22 @@ public class SoftwareDownloadDialog extends ContentDialog {
                 window.setLayout((int)(metrics.widthPixels * 0.92f), (int)(metrics.heightPixels * 0.85f));
             }
         });
+    }
+
+    private TextView makeTitleAction(String text, View.OnClickListener listener) {
+        final int dp = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, activity.getResources().getDisplayMetrics());
+        TextView tv = new TextView(activity);
+        tv.setText(text);
+        tv.setTextSize(13);
+        tv.setTextColor(AppUtils.getThemeColor(activity, R.attr.colorAccent));
+        tv.setPadding(dp * 8, dp * 6, dp * 8, dp * 6);
+        tv.setClickable(true);
+        TypedValue outValue = new TypedValue();
+        if (activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true)) {
+            tv.setBackgroundResource(outValue.resourceId);
+        }
+        tv.setOnClickListener(listener);
+        return tv;
     }
 
     private void renderItems(JSONArray items) {
@@ -202,6 +233,17 @@ public class SoftwareDownloadDialog extends ContentDialog {
             File f = new File(dir, name);
             if (f.isFile()) return f.getAbsolutePath();
         }
+        // 名字里带 unins / uninst / 卸载 的都算（wpsuninst.exe、uninstall_x64.exe 等）
+        File[] all = dir.listFiles();
+        if (all != null) {
+            for (File f : all) {
+                if (!f.isFile()) continue;
+                String n = f.getName().toLowerCase();
+                if ((n.endsWith(".exe") || n.endsWith(".msi")) && (n.contains("unins") || n.contains("uninst") || n.contains("卸载"))) {
+                    return f.getAbsolutePath();
+                }
+            }
+        }
         if (depth >= 1) return null;
         File[] children = dir.listFiles();
         if (children != null) {
@@ -216,14 +258,26 @@ public class SoftwareDownloadDialog extends ContentDialog {
     }
 
     private void uninstall(final JSONObject item) {
+        final String installPath = item.optString("installPath", "");
         ContentDialog.confirm(activity, R.string.store_uninstall_confirm, () -> {
-            String uninstaller = findUninstaller(item.optString("installPath", ""));
-            if (uninstaller == null) {
-                AppUtils.showToast(activity, R.string.store_uninstall_not_found);
+            String uninstaller = findUninstaller(installPath);
+            if (uninstaller != null) {
+                activity.getWinHandler().exec(uninstaller, "");
+                AppUtils.showToast(activity, R.string.store_uninstall_started);
                 return;
             }
-            activity.getWinHandler().exec(uninstaller, "");
-            AppUtils.showToast(activity, R.string.store_uninstall_started);
+            // 找不到卸载程序：退回到直接删除安装目录
+            ContentDialog.confirm(activity, R.string.store_uninstall_delete_dir, () -> {
+                File target = new File(driveC(), installPath);
+                File dir = target.isDirectory() ? target : target.getParentFile();
+                if (dir != null && dir.isDirectory() && FileUtils.delete(dir)) {
+                    AppUtils.showToast(activity, R.string.store_uninstall_deleted);
+                }
+                else {
+                    AppUtils.showToast(activity, R.string.store_uninstall_not_found);
+                }
+                if (catalog != null) renderItems(catalog);
+            });
         });
     }
 
