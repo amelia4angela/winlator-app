@@ -72,6 +72,103 @@
         "installPath": "Program Files (x86)/Battle.net/Battle.net.exe"
     },
     {
+        "id": "wechat",
+        "name": "微信",
+        "category": "社交通讯",
+        "desc": "WeChat 电脑版",
+        "initial": "微",
+        "color": "#07c160",
+        "url": "https://dldir1.qq.com/weixin/Windows/WeChatSetup.exe",
+        "fileName": "WeChatSetup.exe",
+        "args": "",
+        "installPath": "Program Files (x86)/Tencent/WeChat/WeChat.exe"
+    },
+    {
+        "id": "qq",
+        "name": "QQ",
+        "category": "社交通讯",
+        "desc": "QQ NT（9.9.x x64）· 静默安装",
+        "initial": "Q",
+        "color": "#12b7f5",
+        "url": "https://qqdl.gtimg.cn/qqfile/QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe",
+        "fileName": "QQ9.9.38_x64.exe",
+        "args": "/s",
+        "installPath": "Program Files/Tencent/QQNT/QQ.exe"
+    },
+    {
+        "id": "dingtalk",
+        "name": "钉钉",
+        "category": "社交通讯",
+        "desc": "DingTalk 电脑版",
+        "initial": "钉",
+        "color": "#3296fa",
+        "url": "https://dtapp-cast.dingtalk.com/202908242023/4090273bee39319286ee77436ca0b845/dingtalk-desktop/win_installer/Release/DingTalk_v8.2.0.260119001.exe",
+        "fileName": "DingTalkSetup.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "meeting",
+        "name": "腾讯会议",
+        "category": "社交通讯",
+        "desc": "Tencent Meeting（x64）",
+        "initial": "会",
+        "color": "#006eff",
+        "url": "https://updatecdn.meeting.qq.com/cos/95d008a86700804484d09909d359e00a/TencentMeeting_0300000000_3.50.0.441_x86_64.publish.exe",
+        "fileName": "TencentMeetingSetup.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "wps",
+        "name": "WPS Office",
+        "category": "办公",
+        "desc": "金山办公 12.2 · 文字/表格/演示/PDF",
+        "initial": "W",
+        "color": "#d83b01",
+        "url": "https://wdl1.pcfg.cache.wpscdn.com/wpsdl/wpsoffice/download/12.2.0.23196/500.1001/WPSOffice_23196.exe",
+        "fileName": "WPSOffice_23196.exe",
+        "args": "",
+        "installPath": "users/xuser/AppData/Local/Kingsoft/WPS Office/ksolaunch.exe"
+    },
+    {
+        "id": "netease_music",
+        "name": "网易云音乐",
+        "category": "影音下载",
+        "desc": "网易云音乐 PC 版（地址取自官方接口）",
+        "initial": "云",
+        "color": "#c20c0c",
+        "url": "https://music.163.com/api/pc/package/download/latest",
+        "jsonPath": "data.downloadUrl",
+        "fileName": "NeteaseCloudMusic.exe",
+        "args": "",
+        "installPath": "Program Files (x86)/NetEase/CloudMusic/cloudmusic.exe"
+    },
+    {
+        "id": "xunlei",
+        "name": "迅雷",
+        "category": "影音下载",
+        "desc": "迅雷 11 下载器",
+        "initial": "迅",
+        "color": "#2371ff",
+        "url": "https://down.sandai.net/thunder11/XunLeiWebSetup25.1.60.1786dl.exe",
+        "fileName": "XunLeiSetup.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "baidupan",
+        "name": "百度网盘",
+        "category": "影音下载",
+        "desc": "百度网盘（x64）",
+        "initial": "盘",
+        "color": "#2b6ef2",
+        "url": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_8.11.7.101_x64.exe",
+        "fileName": "BaiduNetdiskSetup.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
         "id": "7zip",
         "name": "7-Zip x64",
         "category": "工具",
@@ -82,5 +179,29 @@
         "fileName": "7z2408-x64.exe",
         "args": "/S",
         "installPath": "Program Files/7-Zip/7zFM.exe"
+    },
+    {
+        "id": "everything",
+        "name": "Everything",
+        "category": "工具",
+        "desc": "本地文件秒搜 · 静默安装",
+        "initial": "Ev",
+        "color": "#f5a623",
+        "url": "https://www.voidtools.com/Everything-1.4.1.1028.x64-Setup.exe",
+        "fileName": "EverythingSetup.exe",
+        "args": "/S",
+        "installPath": "Program Files/Everything/Everything.exe"
+    },
+    {
+        "id": "notepadpp",
+        "name": "Notepad++",
+        "category": "工具",
+        "desc": "文本编辑器 · 静默安装",
+        "initial": "N",
+        "color": "#90c514",
+        "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe",
+        "fileName": "npp.8.9.9.1.Installer.x64.exe",
+        "args": "/S",
+        "installPath": "Program Files/Notepad++/notepad++.exe"
     }
 ]

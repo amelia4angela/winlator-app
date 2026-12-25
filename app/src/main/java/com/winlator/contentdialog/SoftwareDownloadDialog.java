@@ -118,7 +118,8 @@ public class SoftwareDownloadDialog extends ContentDialog {
         progressBar.setProgress(0);
 
         Executors.newSingleThreadExecutor().execute(() -> {
-            final boolean success = download(url, target, (percent) -> activity.runOnUiThread(() -> {
+            final String jsonPath = item.optString("jsonPath", "data.downloadUrl");
+            final boolean success = download(url, target, jsonPath, (percent) -> activity.runOnUiThread(() -> {
                 progressBar.setProgress(percent);
                 actionButton.setText(activity.getString(R.string.store_downloading_percent, percent));
             }));
@@ -149,7 +150,34 @@ public class SoftwareDownloadDialog extends ContentDialog {
         void onProgress(int percent);
     }
 
-    private static boolean download(String url, File target, ProgressCallback callback) {
+    private static String readSmall(InputStream in) {
+        try {
+            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[4096];
+            int length;
+            while (buffer.size() < 16384 && (length = in.read(chunk)) > 0) buffer.write(chunk, 0, length);
+            return buffer.toString("UTF-8");
+        }
+        catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static String resolveJsonPath(String body, String jsonPath) {
+        try {
+            Object current = new JSONObject(body);
+            for (String key : jsonPath.split("\\.")) {
+                if (!(current instanceof JSONObject)) return "";
+                current = ((JSONObject)current).opt(key);
+            }
+            return current instanceof String ? (String)current : "";
+        }
+        catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static boolean download(String url, File target, String jsonPath, ProgressCallback callback) {
         try {
             target.getParentFile().mkdirs();
             String current = url;
@@ -169,6 +197,16 @@ public class SoftwareDownloadDialog extends ContentDialog {
                         continue;
                     }
                     if (status != HttpURLConnection.HTTP_OK) return false;
+
+                    // 有些官方下载地址返回的是 JSON（带当前版本的真实下载链接），按 jsonPath 取出来继续
+                    String contentType = connection.getContentType();
+                    if (contentType != null && contentType.toLowerCase().contains("json")) {
+                        String body = readSmall(connection.getInputStream());
+                        String resolved = resolveJsonPath(body, jsonPath);
+                        if (resolved.isEmpty()) return false;
+                        current = resolved.startsWith("http") ? resolved : new URL(new URL(current), resolved).toString();
+                        continue;
+                    }
 
                     final long total = connection.getContentLengthLong();
                     long downloaded = 0;
