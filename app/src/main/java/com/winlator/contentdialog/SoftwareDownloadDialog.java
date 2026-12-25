@@ -20,6 +20,7 @@ import com.winlator.xenvironment.RootFS;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -28,13 +29,23 @@ import java.net.URL;
 import java.util.concurrent.Executors;
 
 /**
- * 应用商店式界面：列出 assets/software_download.json 里的软件（图标方块、名称、分类、简介、安装按钮）。
- * 点「安装」→ Android 侧网络下载安装包到当前容器 C:/users/xuser/Downloads → 通过 WinHandler 在
- * 当前 Wine 会话里启动安装程序（.msi 走 msiexec）。APK 不预置任何安装包，不点不下载、不启动。
- * 安装目录存在时按钮变成「重新安装」。
+ * 应用商店式界面：列出软件目录（图标方块、名称、分类、简介、安装按钮）。
+ *
+ * 目录来源优先级：远端目录（静态 JSON，从 GitHub/jsDelivr 拉）→ 本地缓存 → APK 内置 assets。
+ * 打开时先用缓存/内置立刻显示，再后台拉远端，有变化就刷新列表并写入缓存。
+ * 点「安装」→ Android 侧网络下载安装包到当前容器 C:/users/xuser/Downloads → WinHandler 在当前
+ * Wine 会话里启动安装程序（.msi 走 msiexec）。APK 不预置任何安装包，不点不下载、不启动。
  */
 public class SoftwareDownloadDialog extends ContentDialog {
+    private static final String[] CATALOG_URLS = {
+        "https://cdn.jsdelivr.net/gh/amelia4angela/winlator-app@zh-cn/app/src/main/assets/software_download.json",
+        "https://raw.githubusercontent.com/amelia4angela/winlator-app/zh-cn/app/src/main/assets/software_download.json"
+    };
+    private static final String CACHE_FILE = "software_catalog.json";
+
     private final XServerDisplayActivity activity;
+    private final LinearLayout listView;
+    private String shownCatalog;
 
     public SoftwareDownloadDialog(final XServerDisplayActivity activity) {
         super(activity, R.layout.software_download_dialog);
@@ -43,42 +54,22 @@ public class SoftwareDownloadDialog extends ContentDialog {
         setIcon(R.drawable.icon_install);
         findViewById(R.id.BTConfirm).setVisibility(View.GONE);
 
-        final LinearLayout listView = findViewById(R.id.LLSoftwareList);
+        listView = findViewById(R.id.LLSoftwareList);
 
-        try {
-            JSONArray items = new JSONArray(FileUtils.readString(activity, "software_download.json"));
-            for (int i = 0; i < items.length(); i++) {
-                final JSONObject item = items.getJSONObject(i);
-                View row = LayoutInflater.from(activity).inflate(R.layout.software_store_item, listView, false);
+        JSONArray initial = readCachedCatalog();
+        if (initial == null) initial = readAssetCatalog();
+        if (initial != null) renderItems(initial);
 
-                TextView tvIcon = row.findViewById(R.id.TVIcon);
-                TextView tvName = row.findViewById(R.id.TVName);
-                TextView tvCategory = row.findViewById(R.id.TVCategory);
-                TextView tvDesc = row.findViewById(R.id.TVDesc);
-
-                String initial = item.optString("initial", "?");
-                tvIcon.setText(initial.toUpperCase());
-                GradientDrawable shape = new GradientDrawable();
-                shape.setShape(GradientDrawable.RECTANGLE);
-                shape.setCornerRadius(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10, activity.getResources().getDisplayMetrics()));
-                shape.setColor(parseColor(item.optString("color", "#607d8b")));
-                tvIcon.setBackground(shape);
-
-                tvName.setText(item.optString("name"));
-                tvCategory.setText(item.optString("category"));
-                tvDesc.setText(item.optString("desc"));
-
-                final Button actionButton = row.findViewById(R.id.BTAction);
-                final ProgressBar progressBar = row.findViewById(R.id.PBProgress);
-                actionButton.setText(isInstalled(item) ? R.string.store_reinstall : R.string.store_install);
-                actionButton.setOnClickListener((v) -> startInstall(item, actionButton, progressBar));
-
-                listView.addView(row);
-            }
-        }
-        catch (Exception e) {
-            AppUtils.showToast(activity, R.string.download_failed);
-        }
+        Executors.newSingleThreadExecutor().execute(() -> {
+            final JSONArray remote = fetchCatalog();
+            if (remote == null) return;
+            final String raw = remote.toString();
+            if (raw.equals(shownCatalog)) return;
+            writeCache(raw);
+            activity.runOnUiThread(() -> {
+                if (isShowing()) renderItems(remote);
+            });
+        });
 
         setOnShowListener((d) -> {
             Window window = getWindow();
@@ -87,6 +78,111 @@ public class SoftwareDownloadDialog extends ContentDialog {
                 window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
             }
         });
+    }
+
+    private void renderItems(JSONArray items) {
+        listView.removeAllViews();
+        shownCatalog = items.toString();
+
+        for (int i = 0; i < items.length(); i++) {
+            final JSONObject item = items.optJSONObject(i);
+            if (item == null || item.optString("name").isEmpty() || item.optString("url").isEmpty()) continue;
+
+            View row = LayoutInflater.from(activity).inflate(R.layout.software_store_item, listView, false);
+
+            TextView tvIcon = row.findViewById(R.id.TVIcon);
+            TextView tvName = row.findViewById(R.id.TVName);
+            TextView tvCategory = row.findViewById(R.id.TVCategory);
+            TextView tvDesc = row.findViewById(R.id.TVDesc);
+
+            tvIcon.setText(item.optString("initial", "?").toUpperCase());
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.RECTANGLE);
+            shape.setCornerRadius(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10, activity.getResources().getDisplayMetrics()));
+            shape.setColor(parseColor(item.optString("color", "#607d8b")));
+            tvIcon.setBackground(shape);
+
+            tvName.setText(item.optString("name"));
+            tvCategory.setText(item.optString("category"));
+            tvDesc.setText(item.optString("desc"));
+
+            final Button actionButton = row.findViewById(R.id.BTAction);
+            final ProgressBar progressBar = row.findViewById(R.id.PBProgress);
+            actionButton.setText(isInstalled(item) ? R.string.store_reinstall : R.string.store_install);
+            actionButton.setOnClickListener((v) -> startInstall(item, actionButton, progressBar));
+
+            listView.addView(row);
+        }
+    }
+
+    private JSONArray readAssetCatalog() {
+        try {
+            return new JSONArray(FileUtils.readString(activity, "software_download.json"));
+        }
+        catch (Exception e) {
+            return null;
+        }
+    }
+
+    private File cacheFile() {
+        return new File(activity.getCacheDir(), CACHE_FILE);
+    }
+
+    private JSONArray readCachedCatalog() {
+        try {
+            File file = cacheFile();
+            if (!file.isFile()) return null;
+            JSONArray items = new JSONArray(FileUtils.readString(file));
+            return items.length() > 0 ? items : null;
+        }
+        catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void writeCache(String raw) {
+        try {
+            FileOutputStream out = new FileOutputStream(cacheFile());
+            try {
+                out.write(raw.getBytes("UTF-8"));
+            }
+            finally {
+                out.close();
+            }
+        }
+        catch (Exception e) {
+            // 缓存写失败不影响使用，下次继续用内置/上次缓存
+        }
+    }
+
+    private JSONArray fetchCatalog() {
+        for (String url : CATALOG_URLS) {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection)(new URL(url)).openConnection();
+                connection.setConnectTimeout(6000);
+                connection.setReadTimeout(8000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("User-Agent", "Winlator-zh-CN");
+                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) continue;
+
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                try (InputStream in = connection.getInputStream()) {
+                    byte[] chunk = new byte[8192];
+                    int length;
+                    while (buffer.size() < 524288 && (length = in.read(chunk)) > 0) buffer.write(chunk, 0, length);
+                }
+                JSONArray items = new JSONArray(buffer.toString("UTF-8"));
+                if (items.length() > 0) return items;
+            }
+            catch (Exception e) {
+                // 试下一个源
+            }
+            finally {
+                if (connection != null) connection.disconnect();
+            }
+        }
+        return null;
     }
 
     private static int parseColor(String color) {
@@ -152,7 +248,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
 
     private static String readSmall(InputStream in) {
         try {
-            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             byte[] chunk = new byte[4096];
             int length;
             while (buffer.size() < 16384 && (length = in.read(chunk)) > 0) buffer.write(chunk, 0, length);
@@ -174,6 +270,23 @@ public class SoftwareDownloadDialog extends ContentDialog {
         }
         catch (Exception e) {
             return "";
+        }
+    }
+
+    /** 下完检查文件头：PE (MZ)、MSI (D0CF11E0) 或 ZIP (PK)，防止把 HTML 错误页当安装包 */
+    private static boolean looksLikeInstaller(File file) {
+        try {
+            try (InputStream in = new java.io.FileInputStream(file)) {
+                byte[] head = new byte[4];
+                if (in.read(head) < 2) return false;
+                if (head[0] == 'M' && head[1] == 'Z') return true;
+                if ((head[0] & 0xff) == 0xD0 && (head[1] & 0xff) == 0xCF && (head[2] & 0xff) == 0x11 && (head[3] & 0xff) == 0xE0) return true;
+                if (head[0] == 'P' && head[1] == 'K') return true;
+                return false;
+            }
+        }
+        catch (Exception e) {
+            return false;
         }
     }
 
@@ -227,7 +340,12 @@ public class SoftwareDownloadDialog extends ContentDialog {
                             }
                         }
                     }
-                    return target.length() > 0;
+
+                    if (target.length() == 0 || !looksLikeInstaller(target)) {
+                        target.delete();
+                        return false;
+                    }
+                    return true;
                 }
                 finally {
                     connection.disconnect();
