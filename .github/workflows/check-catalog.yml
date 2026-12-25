@@ -22,7 +22,12 @@ jobs:
 
           items = json.load(open('app/src/main/assets/software_download.json', encoding='utf-8'))
           bad = []
+          skipped = 0
           for item in items:
+              if item.get('skipCheck'):
+                  skipped += 1
+                  print('SKIP', item.get('name'), '- marked skipCheck (geo/network restricted)')
+                  continue
               url = item.get('url', '')
               if not url:
                   bad.append((item.get('name'), 'empty url'))
@@ -38,7 +43,7 @@ jobs:
               except Exception as exc:
                   bad.append((item.get('name'), str(exc)[:90]))
 
-          print('catalog entries:', len(items))
+          print('catalog entries:', len(items), 'skipped:', skipped)
           for name, why in bad:
               print('FAIL', name, '-', why)
           sys.exit(1 if bad else 0)

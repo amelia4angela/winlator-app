@@ -166,7 +166,8 @@
         "url": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_8.11.7.101_x64.exe",
         "fileName": "BaiduNetdiskSetup.exe",
         "args": "",
-        "installPath": ""
+        "installPath": "",
+        "skipCheck": true
     },
     {
         "id": "7zip",
