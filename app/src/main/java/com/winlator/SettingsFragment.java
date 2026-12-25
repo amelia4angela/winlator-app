@@ -140,6 +140,13 @@ public class SettingsFragment extends Fragment {
         final int oldAppThemeId = preferences.getInt("app_theme", APP_THEME_DARK) == APP_THEME_DARK ? R.id.RBDark : R.id.RBLight;
         rgAppTheme.check(oldAppThemeId);
 
+        final Spinner sContrast = view.findViewById(R.id.SContrast);
+        final Spinner sAccent = view.findViewById(R.id.SAccent);
+        final int oldContrast = preferences.getInt("app_contrast", 1);
+        final int oldAccent = preferences.getInt("app_accent", 0);
+        sContrast.setSelection(Math.max(0, Math.min(2, oldContrast)));
+        sAccent.setSelection(Math.max(0, Math.min(4, oldAccent)));
+
         final Button btAppWallpaperRandom = view.findViewById(R.id.BTAppWallpaperRandom);
         btAppWallpaperRandom.setOnClickListener((v) -> {
             AnimeWallpaper.download(getActivity(), AppWallpaper.getFile(context), (success) -> {
@@ -274,9 +281,14 @@ public class SettingsFragment extends Fragment {
             int newAppThemeId = rgAppTheme.getCheckedRadioButtonId();
             editor.putInt("app_theme", newAppThemeId == R.id.RBLight ? APP_THEME_LIGHT : APP_THEME_DARK);
 
+            int newContrast = sContrast.getSelectedItemPosition();
+            int newAccent = sAccent.getSelectedItemPosition();
+            editor.putInt("app_contrast", newContrast);
+            editor.putInt("app_accent", newAccent);
+
             int newLCIndex = sLanguage.getSelectedItemPosition();
             editor.putInt("lc_index", newLCIndex);
-            boolean restartApp = oldLCIndex != newLCIndex || oldAppThemeId != newAppThemeId;
+            boolean restartApp = oldLCIndex != newLCIndex || oldAppThemeId != newAppThemeId || oldContrast != newContrast || oldAccent != newAccent;
 
             int midiInputDevicePosition = sMIDIInputDevice.getSelectedItemPosition();
             editor.putString("midi_input_device", midiInputDevicePosition == 0 ? "none" :

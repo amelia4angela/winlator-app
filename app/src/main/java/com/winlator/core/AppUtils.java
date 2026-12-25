@@ -378,11 +378,29 @@ public abstract class AppUtils {
     public static void setActivityTheme(Activity activity) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
         int appTheme = preferences.getInt("app_theme", SettingsFragment.APP_THEME_DARK);
-        if (appTheme == SettingsFragment.APP_THEME_LIGHT) {
+        boolean light = appTheme == SettingsFragment.APP_THEME_LIGHT;
+        if (light) {
             activity.setTheme(R.style.AppThemeLight);
         }
         else if (appTheme == SettingsFragment.APP_THEME_DARK) {
             activity.setTheme(R.style.AppThemeDark);
+        }
+        else return;
+
+        // 对比度叠加层：0 柔和 / 1 标准（默认，不加）/ 2 高
+        int contrast = preferences.getInt("app_contrast", 1);
+        if (contrast == 0) {
+            activity.getTheme().applyStyle(light ? R.style.ContrastLightSoft : R.style.ContrastDarkSoft, true);
+        }
+        else if (contrast >= 2) {
+            activity.getTheme().applyStyle(light ? R.style.ContrastLightHigh : R.style.ContrastDarkHigh, true);
+        }
+
+        // 强调色叠加层：0 蓝（默认）1 紫 2 绿 3 橙 4 粉
+        int accent = preferences.getInt("app_accent", 0);
+        int[] accents = {R.style.AccentBlue, R.style.AccentPurple, R.style.AccentGreen, R.style.AccentOrange, R.style.AccentPink};
+        if (accent > 0 && accent < accents.length) {
+            activity.getTheme().applyStyle(accents[accent], true);
         }
     }
 }

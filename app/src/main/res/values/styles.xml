@@ -56,6 +56,54 @@
         <item name="preloaderBackground">@drawable/preloader_background_dark</item>
         <item name="progressBarIndeterminateImage">@drawable/progress_bar_indeterminate_dark</item>
     </style>
+    <!-- 对比度叠加层（设置里可切：柔和 / 标准 / 高） -->
+    <style name="ContrastDarkSoft">
+        <item name="colorPrimaryText">#dbe2ea</item>
+        <item name="colorSecondaryText">#8b95a3</item>
+        <item name="colorPrimarySurface">#171d24</item>
+        <item name="colorSecondarySurface">#1f262f</item>
+    </style>
+    <style name="ContrastDarkHigh">
+        <item name="colorPrimaryText">#ffffff</item>
+        <item name="colorSecondaryText">#c9d2dd</item>
+        <item name="colorPrimarySurface">#07090c</item>
+        <item name="colorSecondarySurface">#10141a</item>
+    </style>
+    <style name="ContrastLightSoft">
+        <item name="colorPrimaryText">#334155</item>
+        <item name="colorSecondaryText">#8494a8</item>
+        <item name="colorPrimarySurface">#eef2f8</item>
+        <item name="colorSecondarySurface">#f7f9fc</item>
+    </style>
+    <style name="ContrastLightHigh">
+        <item name="colorPrimaryText">#000000</item>
+        <item name="colorSecondaryText">#334155</item>
+        <item name="colorPrimarySurface">#ffffff</item>
+        <item name="colorSecondarySurface">#ffffff</item>
+    </style>
+
+    <!-- 强调色叠加层 -->
+    <style name="AccentBlue">
+        <item name="colorAccent">#4c9aff</item>
+        <item name="colorPrimaryVariant">#4c9aff</item>
+    </style>
+    <style name="AccentPurple">
+        <item name="colorAccent">#a78bfa</item>
+        <item name="colorPrimaryVariant">#a78bfa</item>
+    </style>
+    <style name="AccentGreen">
+        <item name="colorAccent">#34d399</item>
+        <item name="colorPrimaryVariant">#34d399</item>
+    </style>
+    <style name="AccentOrange">
+        <item name="colorAccent">#fb923c</item>
+        <item name="colorPrimaryVariant">#fb923c</item>
+    </style>
+    <style name="AccentPink">
+        <item name="colorAccent">#f472b6</item>
+        <item name="colorPrimaryVariant">#f472b6</item>
+    </style>
+
     <style name="AppThemeFullscreenLight" parent="@style/AppThemeLight">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowTranslucentStatus">true</item>

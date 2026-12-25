@@ -281,6 +281,28 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:text="@string/contrast" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SContrast"
+                        android:layout_width="match_parent"
+                        android:entries="@array/contrast_entries" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/accent_color" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SAccent"
+                        android:layout_width="match_parent"
+                        android:entries="@array/accent_entries" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/app_wallpaper" />
 

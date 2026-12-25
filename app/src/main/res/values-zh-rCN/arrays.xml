@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="contrast_entries">
+        <item>柔和</item>
+        <item>标准</item>
+        <item>高</item>
+    </string-array>
+    <string-array name="accent_entries">
+        <item>蓝</item>
+        <item>紫</item>
+        <item>绿</item>
+        <item>橙</item>
+        <item>粉</item>
+    </string-array>
+</resources>
