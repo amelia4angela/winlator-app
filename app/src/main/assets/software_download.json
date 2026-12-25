@@ -24,6 +24,18 @@
         "installPath": "Program Files/Google/Chrome/Application/chrome.exe"
     },
     {
+        "id": "edge",
+        "name": "Microsoft Edge",
+        "category": "浏览器",
+        "desc": "Edge 企业版 MSI",
+        "initial": "E",
+        "color": "#0f7dbd",
+        "url": "https://download.microsoft.com/download/95817642-04c6-4382-ac01-c00310522ce2/MicrosoftEdgeEnterpriseX64.msi",
+        "fileName": "MicrosoftEdgeEnterpriseX64.msi",
+        "args": "",
+        "installPath": "Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+    },
+    {
         "id": "steam",
         "name": "Steam",
         "category": "游戏平台",
@@ -75,12 +87,12 @@
         "id": "wechat",
         "name": "微信",
         "category": "社交通讯",
-        "desc": "WeChat 电脑版",
+        "desc": "WeChat 电脑版 · 静默安装",
         "initial": "微",
         "color": "#07c160",
-        "url": "https://dldir1.qq.com/weixin/Windows/WeChatSetup.exe",
+        "url": "https://dldir1v6.qq.com/weixin/Windows/WeChatSetup.exe",
         "fileName": "WeChatSetup.exe",
-        "args": "",
+        "args": "/S",
         "installPath": "Program Files (x86)/Tencent/WeChat/WeChat.exe"
     },
     {
@@ -94,6 +106,18 @@
         "fileName": "QQ9.9.38_x64.exe",
         "args": "/s",
         "installPath": "Program Files/Tencent/QQNT/QQ.exe"
+    },
+    {
+        "id": "wecom",
+        "name": "企业微信",
+        "category": "社交通讯",
+        "desc": "WeCom 企业微信",
+        "initial": "企",
+        "color": "#2d7dff",
+        "url": "https://dldir1v6.qq.com/wework/work_weixin/WeCom_5.0.16.6016.exe",
+        "fileName": "WeComSetup.exe",
+        "args": "",
+        "installPath": ""
     },
     {
         "id": "dingtalk",
@@ -135,7 +159,7 @@
         "id": "netease_music",
         "name": "网易云音乐",
         "category": "影音下载",
-        "desc": "网易云音乐 PC 版（地址取自官方接口）",
+        "desc": "网易云音乐 PC 版 x64（地址取自官方接口）",
         "initial": "云",
         "color": "#c20c0c",
         "url": "https://music.163.com/api/pc/package/download/latest",
@@ -143,6 +167,42 @@
         "fileName": "NeteaseCloudMusic.exe",
         "args": "",
         "installPath": "Program Files (x86)/NetEase/CloudMusic/cloudmusic.exe"
+    },
+    {
+        "id": "tencent_video",
+        "name": "腾讯视频",
+        "category": "影音下载",
+        "desc": "腾讯视频 PC 客户端",
+        "initial": "视",
+        "color": "#ff6600",
+        "url": "https://dldir1v6.qq.com/qqtv/TencentVideo11.196.5391.0.exe",
+        "fileName": "TencentVideoSetup.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "bilibili",
+        "name": "哔哩哔哩",
+        "category": "影音下载",
+        "desc": "bilibili 桌面客户端 · 静默安装",
+        "initial": "B",
+        "color": "#fb7299",
+        "url": "https://dl.hdslb.com/mobile/pack/bili_win/33387501/public/bilibili-setup-v1.21.2.exe",
+        "fileName": "bilibili-setup.exe",
+        "args": "/S",
+        "installPath": ""
+    },
+    {
+        "id": "potplayer",
+        "name": "PotPlayer",
+        "category": "影音下载",
+        "desc": "本地播放器 x64 · 静默安装",
+        "initial": "P",
+        "color": "#f5a623",
+        "url": "https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe",
+        "fileName": "PotPlayerSetup64.exe",
+        "args": "/S",
+        "installPath": "Program Files/DAUM/PotPlayer/PotPlayerMini64.exe"
     },
     {
         "id": "xunlei",
@@ -163,16 +223,64 @@
         "desc": "百度网盘（x64）",
         "initial": "盘",
         "color": "#2b6ef2",
+        "skipCheck": true,
         "url": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_8.11.7.101_x64.exe",
         "fileName": "BaiduNetdiskSetup.exe",
         "args": "",
-        "installPath": "",
-        "skipCheck": true
+        "installPath": ""
+    },
+    {
+        "id": "vscode",
+        "name": "Visual Studio Code",
+        "category": "开发工具",
+        "desc": "代码编辑器 · 静默安装",
+        "initial": "VS",
+        "color": "#007acc",
+        "url": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user",
+        "fileName": "VSCodeSetup.exe",
+        "args": "/VERYSILENT /NORESTART",
+        "installPath": "users/xuser/AppData/Local/Programs/Microsoft VS Code/Code.exe"
+    },
+    {
+        "id": "python",
+        "name": "Python 3.13",
+        "category": "开发工具",
+        "desc": "Python 官方安装包（x64）· 静默安装",
+        "initial": "Py",
+        "color": "#3776ab",
+        "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe",
+        "fileName": "python-3.13.17-amd64.exe",
+        "args": "/quiet",
+        "installPath": "users/xuser/AppData/Local/Programs/Python/Python313/python.exe"
+    },
+    {
+        "id": "todesk",
+        "name": "ToDesk",
+        "category": "远程控制",
+        "desc": "国产远程桌面",
+        "initial": "T",
+        "color": "#2e8bff",
+        "url": "https://dl.todesk.com/irrigation/ToDesk_4.7.4.3.exe",
+        "fileName": "ToDesk_Setup.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "teamviewer",
+        "name": "TeamViewer",
+        "category": "远程控制",
+        "desc": "远程桌面 · 静默安装",
+        "initial": "TV",
+        "color": "#0e8ee9",
+        "url": "https://download.teamviewer.com/download/version_15x/TeamViewer_Setup_x64_15.85.6.exe",
+        "fileName": "TeamViewer_Setup_x64.exe",
+        "args": "/S",
+        "installPath": "Program Files/TeamViewer/TeamViewer.exe"
     },
     {
         "id": "7zip",
         "name": "7-Zip x64",
-        "category": "工具",
+        "category": "系统工具",
         "desc": "压缩解压工具 · 静默安装",
         "initial": "7",
         "color": "#e8a33d",
@@ -184,11 +292,11 @@
     {
         "id": "everything",
         "name": "Everything",
-        "category": "工具",
+        "category": "系统工具",
         "desc": "本地文件秒搜 · 静默安装",
         "initial": "Ev",
         "color": "#f5a623",
-        "url": "https://www.voidtools.com/Everything-1.4.1.1028.x64-Setup.exe",
+        "url": "https://www.voidtools.com/Everything-1.4.1.1032.x64-Setup.exe",
         "fileName": "EverythingSetup.exe",
         "args": "/S",
         "installPath": "Program Files/Everything/Everything.exe"
@@ -196,7 +304,7 @@
     {
         "id": "notepadpp",
         "name": "Notepad++",
-        "category": "工具",
+        "category": "系统工具",
         "desc": "文本编辑器 · 静默安装",
         "initial": "N",
         "color": "#90c514",
@@ -204,5 +312,53 @@
         "fileName": "npp.8.9.9.1.Installer.x64.exe",
         "args": "/S",
         "installPath": "Program Files/Notepad++/notepad++.exe"
+    },
+    {
+        "id": "sogou",
+        "name": "搜狗输入法",
+        "category": "系统工具",
+        "desc": "搜狗拼音输入法（Windows 版）",
+        "initial": "搜",
+        "color": "#ff6a00",
+        "url": "https://ime.gtimg.com/pc/build/_sogou_pinyin_16.11.0.6387_0.exe",
+        "fileName": "SogouPinyin.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "cpuz",
+        "name": "CPU-Z",
+        "category": "系统工具",
+        "desc": "处理器/硬件信息查看（中文版）",
+        "initial": "Z",
+        "color": "#8e44ad",
+        "url": "https://download.cpuid.com/cpu-z/cpu-z_3.02.1-cn.exe",
+        "fileName": "cpuz_cn.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "hwinfo",
+        "name": "HWiNFO64",
+        "category": "系统工具",
+        "desc": "硬件监控与检测",
+        "initial": "H",
+        "color": "#16a085",
+        "url": "https://www.sac.sk/download/utildiag/hwi_870x.exe",
+        "fileName": "hwinfo870.exe",
+        "args": "",
+        "installPath": ""
+    },
+    {
+        "id": "rufus",
+        "name": "Rufus",
+        "category": "系统工具",
+        "desc": "U 盘启动盘制作（单文件）",
+        "initial": "R",
+        "color": "#4caf50",
+        "url": "https://github.com/pbatard/rufus/releases/download/v4.16/rufus-4.16.exe",
+        "fileName": "rufus-4.16.exe",
+        "args": "",
+        "installPath": ""
     }
 ]

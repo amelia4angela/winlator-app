@@ -84,9 +84,24 @@ public class SoftwareDownloadDialog extends ContentDialog {
         listView.removeAllViews();
         shownCatalog = items.toString();
 
+        String currentCategory = null;
+        final int dp = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, activity.getResources().getDisplayMetrics());
+
         for (int i = 0; i < items.length(); i++) {
             final JSONObject item = items.optJSONObject(i);
             if (item == null || item.optString("name").isEmpty() || item.optString("url").isEmpty()) continue;
+
+            // 分类小标题：同一分类只出现一次
+            String category = item.optString("category");
+            if (!category.isEmpty() && !category.equals(currentCategory)) {
+                currentCategory = category;
+                TextView header = new TextView(activity);
+                header.setText(category);
+                header.setTextSize(13);
+                header.setTextColor(0xff8a8a8a);
+                header.setPadding(dp * 2, dp * 10, 0, dp * 2);
+                listView.addView(header);
+            }
 
             View row = LayoutInflater.from(activity).inflate(R.layout.software_store_item, listView, false);
 
@@ -103,7 +118,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
             tvIcon.setBackground(shape);
 
             tvName.setText(item.optString("name"));
-            tvCategory.setText(item.optString("category"));
+            tvCategory.setText("");
             tvDesc.setText(item.optString("desc"));
 
             final Button actionButton = row.findViewById(R.id.BTAction);
