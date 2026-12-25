@@ -60,7 +60,19 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private void setupWallpaperBlur() {
         eightbitlab.com.blurview.BlurView blurView = findViewById(R.id.WallpaperBlur);
         eightbitlab.com.blurview.BlurTarget target = findViewById(R.id.WallpaperTarget);
-        blurView.setupWith(target).setBlurRadius(20f);
+        blurView.setupWith(target);
+        applyWallpaperBlurParams();
+    }
+
+    /** 主题页的「壁纸模糊度 / 压暗」滑块改完后实时调用，不需要重启 */
+    public void applyWallpaperBlurParams() {
+        eightbitlab.com.blurview.BlurView blurView = findViewById(R.id.WallpaperBlur);
+        if (blurView == null) return;
+        preferences = PreferenceManager.getDefaultSharedPreferences(this);
+        int blur = Math.max(0, Math.min(24, preferences.getInt("wallpaper_blur", 10)));
+        int dim = Math.max(0, Math.min(80, preferences.getInt("wallpaper_dim", 35)));
+        blurView.setBlurRadius(blur);
+        blurView.setOverlayColor(android.graphics.Color.argb(dim * 255 / 100, 0x10, 0x13, 0x17));
     }
 
     @Override

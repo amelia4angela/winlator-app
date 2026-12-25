@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -118,6 +119,34 @@
                     android:layout_weight="1"
                     android:text="@string/app_wallpaper_clear" />
             </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/wallpaper_blur" />
+
+            <com.winlator.widget.SeekBar
+                android:id="@+id/SBWallpaperBlur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:minValue="0"
+                app:maxValue="24"
+                app:suffix=" dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/wallpaper_dim" />
+
+            <com.winlator.widget.SeekBar
+                android:id="@+id/SBWallpaperDim"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:minValue="0"
+                app:maxValue="80"
+                app:suffix="%" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

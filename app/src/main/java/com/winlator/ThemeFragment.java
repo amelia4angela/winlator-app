@@ -104,6 +104,19 @@ public class ThemeFragment extends Fragment {
             tvWallpaperStatus.setText(R.string.app_wallpaper_off);
         });
 
+        final com.winlator.widget.SeekBar sbBlur = view.findViewById(R.id.SBWallpaperBlur);
+        final com.winlator.widget.SeekBar sbDim = view.findViewById(R.id.SBWallpaperDim);
+        sbBlur.setValue(preferences.getInt("wallpaper_blur", 10));
+        sbDim.setValue(preferences.getInt("wallpaper_dim", 35));
+        sbBlur.setOnValueChangeListener((sb, value) -> {
+            preferences.edit().putInt("wallpaper_blur", Math.round(value)).apply();
+            refreshBlur();
+        });
+        sbDim.setOnValueChangeListener((sb, value) -> {
+            preferences.edit().putInt("wallpaper_dim", Math.round(value)).apply();
+            refreshBlur();
+        });
+
         initializing = false;
         return view;
     }
@@ -133,6 +146,10 @@ public class ThemeFragment extends Fragment {
             });
             container.addView(dot);
         }
+    }
+
+    private void refreshBlur() {
+        if (getActivity() instanceof MainActivity) ((MainActivity)getActivity()).applyWallpaperBlurParams();
     }
 
     private void applyAndRestart() {
