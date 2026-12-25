@@ -21,16 +21,16 @@
         <item name="radioButtonStyle">@style/RadioButton</item>
     </style>
     <style name="AppThemeLight" parent="@style/AppThemeBase">
-        <item name="colorAccent">#0288d1</item>
-        <item name="colorPrimary">#607d8b</item>
-        <item name="colorPrimaryDark">#455a64</item>
-        <item name="colorControlNormal">#e0e0e0</item>
-        <item name="colorPrimaryText">#424242</item>
-        <item name="colorSecondaryText">#757575</item>
-        <item name="colorPrimarySurface">#fafafa</item>
+        <item name="colorAccent">#2563eb</item>
+        <item name="colorPrimary">#e8edf4</item>
+        <item name="colorPrimaryDark">#d0d8e4</item>
+        <item name="colorControlNormal">#94a3b8</item>
+        <item name="colorPrimaryText">#0f172a</item>
+        <item name="colorSecondaryText">#64748b</item>
+        <item name="colorPrimarySurface">#f3f6fb</item>
         <item name="colorSecondarySurface">#ffffff</item>
-        <item name="colorPrimaryVariant">#607d8b</item>
-        <item name="colorSecondaryVariant">#d3dce0</item>
+        <item name="colorPrimaryVariant">#2563eb</item>
+        <item name="colorSecondaryVariant">#dce4ef</item>
         <item name="colorError">#ef5350</item>
         <item name="popupMenuBackground">@drawable/content_dialog_background_light</item>
         <item name="toolboxBackground">@drawable/toolbox_light</item>
@@ -39,16 +39,16 @@
         <item name="progressBarIndeterminateImage">@drawable/progress_bar_indeterminate_light</item>
     </style>
     <style name="AppThemeDark" parent="@style/AppThemeBase">
-        <item name="colorAccent">#0288d1</item>
-        <item name="colorPrimary">#505963</item>
-        <item name="colorPrimaryDark">#3f474f</item>
-        <item name="colorControlNormal">#616161</item>
-        <item name="colorPrimaryText">#fafafa</item>
-        <item name="colorSecondaryText">#9e9e9e</item>
-        <item name="colorPrimarySurface">#1b1e21</item>
-        <item name="colorSecondarySurface">#2d3238</item>
-        <item name="colorPrimaryVariant">#56677a</item>
-        <item name="colorSecondaryVariant">#37424f</item>
+        <item name="colorAccent">#4c9aff</item>
+        <item name="colorPrimary">#2a3038</item>
+        <item name="colorPrimaryDark">#14181d</item>
+        <item name="colorControlNormal">#6b7280</item>
+        <item name="colorPrimaryText">#f5f7fa</item>
+        <item name="colorSecondaryText">#9aa3af</item>
+        <item name="colorPrimarySurface">#0f1317</item>
+        <item name="colorSecondarySurface">#171c23</item>
+        <item name="colorPrimaryVariant">#5b8def</item>
+        <item name="colorSecondaryVariant">#232a33</item>
         <item name="colorError">#ef5350</item>
         <item name="popupMenuBackground">@drawable/content_dialog_background_dark</item>
         <item name="toolboxBackground">@drawable/toolbox_dark</item>

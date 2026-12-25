@@ -7,24 +7,50 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="match_parent">
 
-        <androidx.appcompat.widget.Toolbar
+        <eightbitlab.com.blurview.BlurTarget
+            android:id="@+id/WallpaperTarget"
             android:layout_width="match_parent"
-            android:layout_height="?actionBarSize"
-            android:id="@+id/Toolbar"
-            app:layout_scrollFlags="enterAlways|scroll"
-            app:title="@string/app_name" />
+            android:layout_height="match_parent">
 
-        <FrameLayout
-            android:id="@+id/FLFragmentContainer"
+            <ImageView
+                android:id="@+id/WallpaperImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:contentDescription="@null"
+                android:visibility="gone" />
+        </eightbitlab.com.blurview.BlurTarget>
+
+        <eightbitlab.com.blurview.BlurView
+            android:id="@+id/WallpaperBlur"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
-    </LinearLayout>
+            android:visibility="gone"
+            app:blurOverlayColor="#66101317" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <androidx.appcompat.widget.Toolbar
+                android:layout_width="match_parent"
+                android:layout_height="?actionBarSize"
+                android:id="@+id/Toolbar"
+                app:layout_scrollFlags="enterAlways|scroll"
+                app:title="@string/app_name" />
+
+            <FrameLayout
+                android:id="@+id/FLFragmentContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
+        </LinearLayout>
+    </FrameLayout>
 
     <com.google.android.material.navigation.NavigationView
         android:layout_width="wrap_content"

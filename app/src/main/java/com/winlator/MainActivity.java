@@ -54,7 +54,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     public void applyAppWallpaper() {
-        com.winlator.core.AppWallpaper.apply(findViewById(R.id.FLFragmentContainer));
+        com.winlator.core.AppWallpaper.applyTo(this);
+    }
+
+    private void setupWallpaperBlur() {
+        eightbitlab.com.blurview.BlurView blurView = findViewById(R.id.WallpaperBlur);
+        eightbitlab.com.blurview.BlurTarget target = findViewById(R.id.WallpaperTarget);
+        blurView.setupWith(target).setBlurRadius(20f);
     }
 
     @Override
@@ -63,6 +69,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
 
+        setupWallpaperBlur();
         applyAppWallpaper();
 
         drawerLayout = findViewById(R.id.DrawerLayout);
