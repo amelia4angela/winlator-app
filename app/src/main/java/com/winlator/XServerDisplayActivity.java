@@ -39,6 +39,7 @@ import com.winlator.contentdialog.AudioDriverConfigDialog;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.contentdialog.DXVKConfigDialog;
 import com.winlator.contentdialog.DebugDialog;
+import com.winlator.contentdialog.GameCompatDialog;
 import com.winlator.contentdialog.ScreenEffectDialog;
 import com.winlator.contentdialog.SoftwareDownloadDialog;
 import com.winlator.contentdialog.TurnipConfigDialog;
@@ -408,6 +409,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                 break;
             case R.id.menu_item_software_download:
                 (new SoftwareDownloadDialog(this)).show();
+                drawerLayout.closeDrawers();
+                break;
+            case R.id.menu_item_game_compat:
+                (new GameCompatDialog(this)).show();
                 drawerLayout.closeDrawers();
                 break;
             case R.id.menu_item_pip_mode:
