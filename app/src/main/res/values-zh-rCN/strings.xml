@@ -305,4 +305,9 @@
     <string name="file_location">文件位置</string>
     <string name="rootfs_documents_title">Winlator 容器 Home</string>
     <string name="rootfs_documents_summary">Wine rootfs 里的 /home/xuser 目录</string>
+    <string name="software_download">下载常用软件</string>
+    <string name="confirm_download_software">确认下载并在当前容器内启动安装程序？（需要联网）</string>
+    <string name="downloading_software">正在下载…</string>
+    <string name="download_failed">下载失败</string>
+    <string name="download_complete_launching">下载完成，正在启动安装程序…</string>
 </resources>

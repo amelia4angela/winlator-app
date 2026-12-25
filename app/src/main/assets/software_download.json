@@ -1,0 +1,44 @@
+[
+    {
+        "name": "Firefox ESR（中文，容器内浏览器）",
+        "url": "https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=win64&lang=zh-CN",
+        "fileName": "FirefoxSetup.exe",
+        "args": "-ms"
+    },
+    {
+        "name": "Steam",
+        "url": "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe",
+        "fileName": "SteamSetup.exe",
+        "args": "/S"
+    },
+    {
+        "name": "Epic Games Launcher",
+        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi",
+        "fileName": "EpicGamesLauncherInstaller.msi",
+        "args": ""
+    },
+    {
+        "name": "Ubisoft Connect",
+        "url": "https://static3.cdn.ubi.com/orbit/launcher_installer/UbisoftConnectInstaller.exe",
+        "fileName": "UbisoftConnectInstaller.exe",
+        "args": ""
+    },
+    {
+        "name": "Battle.net",
+        "url": "https://www.battle.net/download/getInstallerForGame?os=win&locale=zhCN&version=LIVE&gameProgram=BATTLENET_APP",
+        "fileName": "Battle.net-Setup.exe",
+        "args": ""
+    },
+    {
+        "name": "Chrome（企业版 MSI）",
+        "url": "https://dl.google.com/tag/s/dl/chrome/install/googlechromestandaloneenterprise64.msi",
+        "fileName": "ChromeStandaloneSetup64.msi",
+        "args": ""
+    },
+    {
+        "name": "7-Zip x64",
+        "url": "https://www.7-zip.org/a/7z2408-x64.exe",
+        "fileName": "7z2408-x64.exe",
+        "args": "/S"
+    }
+]
