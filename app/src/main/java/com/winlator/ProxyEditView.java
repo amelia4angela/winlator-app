@@ -30,6 +30,8 @@ public class ProxyEditView extends AppCompatEditText {
     private boolean silentChanges = false;
     // 防止 handleKeyEvent → dispatchKeyEvent → 再次回调造成递归
     private boolean forwarding = false;
+    // 本次文本变化开始前是否处于输入法组合态（组合态里的删除属于删拼音，不能当退格发给 Wine）
+    private boolean deletingComposingText = false;
 
     public void setSilentChanges(boolean silent) {
         silentChanges = silent;
@@ -64,6 +66,7 @@ public class ProxyEditView extends AppCompatEditText {
         addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                deletingComposingText = hasComposingText();
             }
 
             @Override
@@ -73,7 +76,7 @@ public class ProxyEditView extends AppCompatEditText {
                 if (count == 0) {
                     // 退格：隐藏框里少了 before 个字符，就往 Wine 发同样数量的 Backspace
                     // （输入法软键盘的退格只作用于自己的 EditText，上游没有任何转发）
-                    if (before > 0 && !hasComposingText()) {
+                    if (before > 0 && !deletingComposingText && !hasComposingText()) {
                         for (int i = 0; i < before; i++) sendKeyCode(KeyEvent.KEYCODE_DEL);
                     }
                     return;

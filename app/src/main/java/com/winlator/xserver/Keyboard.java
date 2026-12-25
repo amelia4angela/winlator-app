@@ -122,8 +122,9 @@ public class Keyboard {
             if (chars != null && !chars.isEmpty()) {
                 int index = 0;
                 for (int i = 0; i < chars.length(); ) {
-                    final int keysym = chars.codePointAt(i);
-                    i += Character.charCount(keysym);
+                    final int codePoint = chars.codePointAt(i);
+                    i += Character.charCount(codePoint);
+                    final int keysym = charToKeysym(codePoint);
                     if (keysym <= 0) continue;
                     final long delay = index * 60L;
                     index++;
@@ -143,6 +144,13 @@ public class Keyboard {
             }
         }
         return true;
+    }
+
+    // X11 里 0x20-0xFF 的码点本身是合法 keysym（Latin-1），但 >= 0x100 必须写成
+    // Unicode keysym = 0x01000000 | 码点；否则 Wine 的 ToUnicodeEx 认不出（中文因此打不进去）
+    private static int charToKeysym(int codePoint) {
+        if (codePoint >= 0x100 && codePoint <= 0xFFFF) return 0x01000000 | codePoint;
+        return codePoint <= 0xFFFF ? codePoint : 0;
     }
 
     private XKeycode getCustomXKeycodeForKeysym(int keysym) {
