@@ -336,7 +336,7 @@
     <string name="game_compat_fix_pending">修复待验</string>
     <string name="software_store">软件商店</string>
     <string name="store_import">导入</string>
-    <string name="store_import_help">从手机里选一个安装包：.exe / .msi，或者带数据的 .zip（绿色软件、游戏目录）。zip 会先解压到 C:\\Downloads\\<名称>，再把里面找到的安装程序列出来让你选着运行。</string>
+    <string name="store_import_help">从手机里选一个安装包：.exe / .msi，或者带数据的 .zip（绿色软件、游戏目录）。zip 会先解压到 C:\\Downloads\\&lt;名称&gt;，再把里面找到的安装程序列出来让你选着运行。</string>
     <string name="import_installing">正在导入…</string>
     <string name="import_failed">导入失败（文件类型不支持？）</string>
     <string name="import_started">已启动安装程序…</string>

@@ -400,7 +400,7 @@
     <string name="game_compat_fix_pending">Fix pending</string>
     <string name="software_store">Software store</string>
     <string name="store_import">Import</string>
-    <string name="store_import_help">Pick an installer from your phone: .exe, .msi, or a .zip bundle (game/data folders). A zip is extracted into C:\\Downloads\\<name> first, then the installers found inside are listed for you to run.</string>
+    <string name="store_import_help">Pick an installer from your phone: .exe, .msi, or a .zip bundle (game/data folders). A zip is extracted into C:\\Downloads\\&lt;name&gt; first, then the installers found inside are listed for you to run.</string>
     <string name="import_installing">Importing…</string>
     <string name="import_failed">Import failed (unsupported file?)</string>
     <string name="import_started">Installer started…</string>
