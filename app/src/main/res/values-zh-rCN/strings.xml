@@ -307,6 +307,8 @@
     <string name="theme_accent">强调色</string>
     <string name="app_wallpaper">应用壁纸</string>
     <string name="app_wallpaper_clear">清除</string>
+    <string name="app_wallpaper_on">已设置壁纸</string>
+    <string name="app_wallpaper_off">未设置壁纸</string>
     <string name="anime_wallpaper_done">壁纸已更新</string>
     <string name="anime_wallpaper">二次元壁纸</string>
     <string name="anime_wallpaper_downloading">正在下载壁纸…</string>

@@ -96,10 +96,6 @@ public class SettingsFragment extends Fragment {
         ((AppCompatActivity)getActivity()).getSupportActionBar().setTitle(R.string.settings);
     }
 
-    private void refreshAppWallpaper() {
-        if (getActivity() instanceof MainActivity) ((MainActivity)getActivity()).applyAppWallpaper();
-    }
-
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == MainActivity.OPEN_FILE_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
@@ -136,32 +132,6 @@ public class SettingsFragment extends Fragment {
         final Spinner sBox64Preset = view.findViewById(R.id.SBox64Preset);
         loadBox64PresetSpinner(view, sBox64Preset);
 
-        final RadioGroup rgAppTheme = view.findViewById(R.id.RGAppTheme);
-        final int oldAppThemeId = preferences.getInt("app_theme", APP_THEME_DARK) == APP_THEME_DARK ? R.id.RBDark : R.id.RBLight;
-        rgAppTheme.check(oldAppThemeId);
-
-        final Spinner sContrast = view.findViewById(R.id.SContrast);
-        final Spinner sAccent = view.findViewById(R.id.SAccent);
-        final int oldContrast = preferences.getInt("app_contrast", 1);
-        final int oldAccent = preferences.getInt("app_accent", 0);
-        sContrast.setSelection(Math.max(0, Math.min(2, oldContrast)));
-        sAccent.setSelection(Math.max(0, Math.min(4, oldAccent)));
-
-        final Button btAppWallpaperRandom = view.findViewById(R.id.BTAppWallpaperRandom);
-        btAppWallpaperRandom.setOnClickListener((v) -> {
-            AnimeWallpaper.download(getActivity(), AppWallpaper.getFile(context), (success) -> {
-                if (success) {
-                    refreshAppWallpaper();
-                    AppUtils.showToast(context, R.string.anime_wallpaper_done);
-                }
-            });
-        });
-
-        final Button btAppWallpaperClear = view.findViewById(R.id.BTAppWallpaperClear);
-        btAppWallpaperClear.setOnClickListener((v) -> {
-            AppWallpaper.clear(context);
-            refreshAppWallpaper();
-        });
 
         final CheckBox cbMoveCursorToTouchpoint = view.findViewById(R.id.CBMoveCursorToTouchpoint);
         cbMoveCursorToTouchpoint.setChecked(preferences.getBoolean("move_cursor_to_touchpoint", false));
@@ -278,17 +248,9 @@ public class SettingsFragment extends Fragment {
             }
             else editor.remove("gamepad_model");
 
-            int newAppThemeId = rgAppTheme.getCheckedRadioButtonId();
-            editor.putInt("app_theme", newAppThemeId == R.id.RBLight ? APP_THEME_LIGHT : APP_THEME_DARK);
-
-            int newContrast = sContrast.getSelectedItemPosition();
-            int newAccent = sAccent.getSelectedItemPosition();
-            editor.putInt("app_contrast", newContrast);
-            editor.putInt("app_accent", newAccent);
-
             int newLCIndex = sLanguage.getSelectedItemPosition();
             editor.putInt("lc_index", newLCIndex);
-            boolean restartApp = oldLCIndex != newLCIndex || oldAppThemeId != newAppThemeId || oldContrast != newContrast || oldAccent != newAccent;
+            boolean restartApp = oldLCIndex != newLCIndex;
 
             int midiInputDevicePosition = sMIDIInputDevice.getSelectedItemPosition();
             editor.putString("midi_input_device", midiInputDevicePosition == 0 ? "none" :
