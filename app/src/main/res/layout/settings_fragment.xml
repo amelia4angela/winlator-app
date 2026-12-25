@@ -268,6 +268,21 @@
                         android:layout_marginTop="8dp" />
 
                     <CheckBox
+                        android:id="@+id/CBEnableProxy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/proxy_enabled" />
+
+                    <EditText
+                        android:id="@+id/ETProxyAddress"
+                        style="@style/EditText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/proxy_address_hint"
+                        android:inputType="textUri" />
+
+                    <CheckBox
                         android:id="@+id/CBEnableBackgroundProtection"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

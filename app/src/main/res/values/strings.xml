@@ -371,6 +371,8 @@
     <string name="theme_accent">Accent color</string>
     <string name="app_wallpaper">App wallpaper</string>
     <string name="app_wallpaper_clear">Clear</string>
+    <string name="proxy_enabled">Use proxy inside containers</string>
+    <string name="proxy_address_hint">127.0.0.1:7890</string>
     <string name="about_tagline">Winlator Simplified Chinese edition</string>
     <string name="project_repositories">Project repositories</string>
     <string name="about_credits_upstream">Based on Winlator by brunodev85</string>

@@ -502,7 +502,21 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             containerDataChanged = true;
         }
 
+        WineUtils.applyProxySettings(container,
+            preferences.getBoolean("proxy_enabled", false),
+            normalizeProxyAddress(preferences.getString("proxy_address", "127.0.0.1:7890")));
+
         if (containerDataChanged) container.saveData();
+    }
+
+    /** 去掉 http:// / https:// / socks5:// 前缀和空白，只留 host:port */
+    private static String normalizeProxyAddress(String address) {
+        if (address == null) return "";
+        String value = address.trim();
+        int separatorIndex = value.indexOf("://");
+        if (separatorIndex >= 0) value = value.substring(separatorIndex + 3);
+        if (value.endsWith("/")) value = value.substring(0, value.length() - 1);
+        return value;
     }
 
     private void setupXEnvironment() {
@@ -529,6 +543,17 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             envVars.putAll(container.getEnvVars());
             if (shortcut != null) envVars.putAll(shortcut.getExtra("envVars"));
+
+            if (preferences.getBoolean("proxy_enabled", false)) {
+                String proxy = normalizeProxyAddress(preferences.getString("proxy_address", "127.0.0.1:7890"));
+                envVars.put("http_proxy", "http://"+proxy);
+                envVars.put("https_proxy", "http://"+proxy);
+                envVars.put("HTTP_PROXY", "http://"+proxy);
+                envVars.put("HTTPS_PROXY", "http://"+proxy);
+                envVars.put("all_proxy", "socks5://"+proxy);
+                envVars.put("ALL_PROXY", "socks5://"+proxy);
+                envVars.put("no_proxy", "localhost,127.0.0.1");
+            }
             if (!envVars.has("WINEESYNC")) envVars.put("WINEESYNC", "1");
 
             guestProgramLauncherComponent.setBox64Preset(shortcut != null ? shortcut.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset());

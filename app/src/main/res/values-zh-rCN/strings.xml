@@ -307,6 +307,8 @@
     <string name="theme_accent">强调色</string>
     <string name="app_wallpaper">应用壁纸</string>
     <string name="app_wallpaper_clear">清除</string>
+    <string name="proxy_enabled">容器内使用代理</string>
+    <string name="proxy_address_hint">127.0.0.1:7890</string>
     <string name="about_tagline">Winlator 简体中文版</string>
     <string name="project_repositories">项目仓库</string>
     <string name="about_credits_upstream">基于 Winlator（brunodev85）</string>

@@ -106,6 +106,26 @@ public abstract class WineUtils {
         }
     }
 
+    /**
+     * 容器代理：把 Android 上的代理（如 Clash 的 127.0.0.1:7890）写进 Wine 的 WinINet 设置，
+     * 这样浏览器 / 走系统代理的 Windows 程序也会用代理（环境变量那半边在 XServerDisplayActivity 里注入）。
+     */
+    public static void applyProxySettings(Container container, boolean enabled, String address) {
+        File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
+        final String key = "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
+
+        try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
+            if (enabled && address != null && !address.isEmpty()) {
+                registryEditor.setDwordValue(key, "ProxyEnable", 1);
+                registryEditor.setStringValue(key, "ProxyServer", "http="+address+";https="+address);
+                registryEditor.setStringValue(key, "ProxyOverride", "localhost;127.*;<local>");
+            }
+            else {
+                registryEditor.setDwordValue(key, "ProxyEnable", 0);
+            }
+        }
+    }
+
     public static void changeBrowsersRegistryKey(Container container, boolean useAndroidBrowser) {
         File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
 
