@@ -350,6 +350,7 @@
     <string name="store_uninstall_delete_dir">没找到卸载程序。要直接删除它的安装目录吗？</string>
     <string name="store_uninstall_deleted">安装目录已删除</string>
     <string name="store_installed_empty">没有检测到已安装的软件</string>
+    <string name="store_scanning">正在扫描已安装的软件…</string>
     <string name="store_install">安装</string>
     <string name="store_reinstall">重新安装</string>
     <string name="store_downloading">下载中…</string>

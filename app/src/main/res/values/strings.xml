@@ -414,6 +414,7 @@
     <string name="store_uninstall_delete_dir">No uninstaller found. Delete its install folder instead?</string>
     <string name="store_uninstall_deleted">Install folder deleted</string>
     <string name="store_installed_empty">No installed programs detected</string>
+    <string name="store_scanning">Scanning installed programs…</string>
     <string name="store_install">Install</string>
     <string name="store_reinstall">Reinstall</string>
     <string name="store_downloading">Downloading…</string>

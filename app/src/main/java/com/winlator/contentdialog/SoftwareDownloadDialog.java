@@ -17,6 +17,7 @@ import com.winlator.XServerDisplayActivity;
 import com.winlator.core.AppUtils;
 import com.winlator.core.FileUtils;
 import com.winlator.core.ImageLoader;
+import com.winlator.core.InstalledAppScanner;
 import com.winlator.xenvironment.RootFS;
 
 import org.json.JSONArray;
@@ -28,6 +29,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.concurrent.Executors;
 
 /**
@@ -52,6 +55,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
     private boolean installedMode = false;
     private TextView installedToggle;
     private int catalogVersion = -1;
+    private int renderToken = 0;
 
     /** 目录文档：{"version": N, "apps": [...]}（旧版是裸数组，version 视为 0） */
     private static class Catalog {
@@ -144,6 +148,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
 
     private void renderItems(JSONArray items) {
         listView.removeAllViews();
+        final int token = ++renderToken;
         catalog = items;
         shownCatalog = items.toString();
 
@@ -212,14 +217,101 @@ public class SoftwareDownloadDialog extends ContentDialog {
             listView.addView(row);
         }
 
-        if (installedMode && listView.getChildCount() == 0) {
-            TextView empty = new TextView(activity);
-            empty.setText(R.string.store_installed_empty);
-            empty.setTextColor(0xff8a8a8a);
-            empty.setTextSize(13);
-            empty.setPadding(dp * 2, dp * 12, 0, 0);
-            listView.addView(empty);
+        if (installedMode) appendScannedApps(token, dp);
+    }
+
+    private static String installDirRel(String installPath) {
+        if (installPath == null || installPath.isEmpty()) return null;
+        int slash = installPath.lastIndexOf('/');
+        return slash > 0 ? installPath.substring(0, slash) : null;
+    }
+
+    /** 已安装模式：后台扫 drive_c，把不在商店目录里的软件也列出来（导入装的、自己装的） */
+    private void appendScannedApps(final int token, final int dp) {
+        final HashSet<String> knownDirs = new HashSet<>();
+        if (catalog != null) {
+            for (int i = 0; i < catalog.length(); i++) {
+                JSONObject item = catalog.optJSONObject(i);
+                if (item == null) continue;
+                String dir = installDirRel(item.optString("installPath", ""));
+                if (dir != null) knownDirs.add(dir.toLowerCase());
+            }
         }
+
+        final TextView scanning = new TextView(activity);
+        scanning.setText(R.string.store_scanning);
+        scanning.setTextSize(12);
+        scanning.setTextColor(0xff8a8a8a);
+        scanning.setPadding(dp * 2, dp * 10, 0, dp * 2);
+        listView.addView(scanning);
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            final ArrayList<InstalledAppScanner.App> apps = InstalledAppScanner.scan(driveC());
+            activity.runOnUiThread(() -> {
+                if (token != renderToken || !isShowing()) return;
+                listView.removeView(scanning);
+                for (InstalledAppScanner.App app : apps) {
+                    if (knownDirs.contains(app.dirRel.toLowerCase())) continue;
+                    addScannedRow(app);
+                }
+                if (listView.getChildCount() == 0) {
+                    TextView empty = new TextView(activity);
+                    empty.setText(R.string.store_installed_empty);
+                    empty.setTextColor(0xff8a8a8a);
+                    empty.setTextSize(13);
+                    empty.setPadding(dp * 2, dp * 12, 0, 0);
+                    listView.addView(empty);
+                }
+            });
+        });
+    }
+
+    private void addScannedRow(final InstalledAppScanner.App app) {
+        View row = LayoutInflater.from(activity).inflate(R.layout.software_store_item, listView, false);
+
+        TextView tvIcon = row.findViewById(R.id.TVIcon);
+        TextView tvName = row.findViewById(R.id.TVName);
+        TextView tvCategory = row.findViewById(R.id.TVCategory);
+        TextView tvDesc = row.findViewById(R.id.TVDesc);
+
+        String letter = app.name.isEmpty() ? "?" : app.name.substring(0, 1).toUpperCase();
+        tvIcon.setText(letter);
+        int[] palette = {0xff5b8def, 0xff3d6fd6, 0xff00a870, 0xffe2762c, 0xff8e5bd8, 0xffd84f6a, 0xff20a4b8, 0xff607d8b};
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.RECTANGLE);
+        shape.setCornerRadius(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10, activity.getResources().getDisplayMetrics()));
+        shape.setColor(palette[Math.abs(app.name.hashCode()) % palette.length]);
+        tvIcon.setBackground(shape);
+
+        tvName.setText(app.name);
+        tvCategory.setText("");
+        tvDesc.setText(app.dirRel);
+
+        Button actionButton = row.findViewById(R.id.BTAction);
+        actionButton.setText(R.string.store_uninstall);
+        actionButton.setOnClickListener((v) -> uninstallScanned(app));
+
+        listView.addView(row);
+    }
+
+    private void uninstallScanned(final InstalledAppScanner.App app) {
+        ContentDialog.confirm(activity, R.string.store_uninstall_confirm, () -> {
+            if (app.uninstallerRel != null) {
+                activity.getWinHandler().exec("C:\\" + app.uninstallerRel.replace('/', '\\'), "");
+                AppUtils.showToast(activity, R.string.store_uninstall_started);
+                return;
+            }
+            ContentDialog.confirm(activity, R.string.store_uninstall_delete_dir, () -> {
+                File dir = new File(driveC(), app.dirRel);
+                if (dir.isDirectory() && FileUtils.delete(dir)) {
+                    AppUtils.showToast(activity, R.string.store_uninstall_deleted);
+                }
+                else {
+                    AppUtils.showToast(activity, R.string.store_uninstall_not_found);
+                }
+                if (installedMode && catalog != null) renderItems(catalog);
+            });
+        });
     }
 
     private File driveC() {
