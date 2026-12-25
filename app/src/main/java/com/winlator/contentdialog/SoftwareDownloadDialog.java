@@ -24,7 +24,7 @@ import java.util.concurrent.Executors;
 
 /**
  * 常用软件按需下载：列出 assets/software_download.json 里的条目，点一下就用 Android 侧网络
- * 下载安装包到当前容器的 C:\users\xuser\Downloads，再通过 WinHandler 在 Wine 会话里启动安装程序。
+ * 下载安装包到当前容器的 C:/users/xuser/Downloads，再通过 WinHandler 在 Wine 会话里启动安装程序。
  * 不预置任何二进制到 APK（APK 不变大），不装就不下载、不启动。
  */
 public class SoftwareDownloadDialog extends ContentDialog {
