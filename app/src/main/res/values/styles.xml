@@ -200,8 +200,8 @@
         <item name="android:textColor">?attr/colorPrimaryText</item>
     </style>
     <style name="Toolbar" parent="@android:style/Widget.Toolbar">
-        <item name="android:background">?attr/colorPrimary</item>
-        <item name="titleTextColor">#ffffff</item>
+        <item name="android:background">?attr/colorPrimarySurface</item>
+        <item name="titleTextColor">?attr/colorPrimaryText</item>
         <item name="titleTextAppearance">@style/TitleTextAppearance</item>
     </style>
     <style name="BaseButton">
@@ -274,11 +274,13 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/bordered_panel</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:paddingLeft">8dp</item>
-        <item name="android:paddingRight">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
-        <item name="android:paddingTop">16dp</item>
-        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginLeft">6dp</item>
+        <item name="android:layout_marginRight">6dp</item>
     </style>
     <style name="FieldSetLabel">
         <item name="android:layout_width">wrap_content</item>
