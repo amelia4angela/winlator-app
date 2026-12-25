@@ -51,6 +51,13 @@ public class SoftwareDownloadDialog extends ContentDialog {
     private JSONArray catalog;
     private boolean installedMode = false;
     private TextView installedToggle;
+    private int catalogVersion = -1;
+
+    /** 目录文档：{"version": N, "apps": [...]}（旧版是裸数组，version 视为 0） */
+    private static class Catalog {
+        JSONArray items;
+        int version;
+    }
 
     public SoftwareDownloadDialog(final XServerDisplayActivity activity) {
         super(activity, R.layout.software_download_dialog);
@@ -88,18 +95,25 @@ public class SoftwareDownloadDialog extends ContentDialog {
             }));
         }
 
-        JSONArray initial = readCachedCatalog();
-        if (initial == null) initial = readAssetCatalog();
-        if (initial != null) renderItems(initial);
+        Catalog cached = readCachedCatalog();
+        Catalog asset = readAssetCatalog();
+        if (cached == null || (asset != null && asset.version > cached.version)) cached = asset;
+        if (cached != null) {
+            catalogVersion = cached.version;
+            renderItems(cached.items);
+        }
 
         Executors.newSingleThreadExecutor().execute(() -> {
-            final JSONArray remote = fetchCatalog();
+            final Catalog remote = fetchCatalog();
             if (remote == null) return;
-            final String raw = remote.toString();
-            if (raw.equals(shownCatalog)) return;
-            writeCache(raw);
+            // CDN（jsDelivr）可能还在发旧版缓存：版本号不比当前新就直接忽略
+            if (remote.version <= catalogVersion) return;
+            writeCache(remote);
             activity.runOnUiThread(() -> {
-                if (isShowing()) renderItems(remote);
+                if (isShowing()) {
+                    catalogVersion = remote.version;
+                    renderItems(remote.items);
+                }
             });
         });
 
@@ -281,9 +295,29 @@ public class SoftwareDownloadDialog extends ContentDialog {
         });
     }
 
-    private JSONArray readAssetCatalog() {
+    private static Catalog parseCatalog(String text) {
         try {
-            return new JSONArray(FileUtils.readString(activity, "software_download.json"));
+            text = text.trim();
+            Catalog catalog = new Catalog();
+            if (text.startsWith("[")) {
+                catalog.items = new JSONArray(text);
+                catalog.version = 0;
+            }
+            else {
+                JSONObject object = new JSONObject(text);
+                catalog.items = object.optJSONArray("apps");
+                catalog.version = object.optInt("version", 0);
+            }
+            return catalog.items != null && catalog.items.length() > 0 ? catalog : null;
+        }
+        catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Catalog readAssetCatalog() {
+        try {
+            return parseCatalog(FileUtils.readString(activity, "software_download.json"));
         }
         catch (Exception e) {
             return null;
@@ -294,23 +328,25 @@ public class SoftwareDownloadDialog extends ContentDialog {
         return new File(activity.getCacheDir(), CACHE_FILE);
     }
 
-    private JSONArray readCachedCatalog() {
+    private Catalog readCachedCatalog() {
         try {
             File file = cacheFile();
             if (!file.isFile()) return null;
-            JSONArray items = new JSONArray(FileUtils.readString(file));
-            return items.length() > 0 ? items : null;
+            return parseCatalog(FileUtils.readString(file));
         }
         catch (Exception e) {
             return null;
         }
     }
 
-    private void writeCache(String raw) {
+    private void writeCache(Catalog catalog) {
         try {
+            JSONObject object = new JSONObject();
+            object.put("version", catalog.version);
+            object.put("apps", catalog.items);
             FileOutputStream out = new FileOutputStream(cacheFile());
             try {
-                out.write(raw.getBytes("UTF-8"));
+                out.write(object.toString().getBytes("UTF-8"));
             }
             finally {
                 out.close();
@@ -321,7 +357,7 @@ public class SoftwareDownloadDialog extends ContentDialog {
         }
     }
 
-    private JSONArray fetchCatalog() {
+    private Catalog fetchCatalog() {
         for (String url : CATALOG_URLS) {
             HttpURLConnection connection = null;
             try {
@@ -338,8 +374,8 @@ public class SoftwareDownloadDialog extends ContentDialog {
                     int length;
                     while (buffer.size() < 524288 && (length = in.read(chunk)) > 0) buffer.write(chunk, 0, length);
                 }
-                JSONArray items = new JSONArray(buffer.toString("UTF-8"));
-                if (items.length() > 0) return items;
+                Catalog catalog = parseCatalog(buffer.toString("UTF-8"));
+                if (catalog != null) return catalog;
             }
             catch (Exception e) {
                 // 试下一个源

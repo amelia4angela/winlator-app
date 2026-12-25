@@ -20,7 +20,8 @@ jobs:
           python3 - <<'PY'
           import json, sys, urllib.request, urllib.error
 
-          items = json.load(open('app/src/main/assets/software_download.json', encoding='utf-8'))
+          data = json.load(open('app/src/main/assets/software_download.json', encoding='utf-8'))
+          items = data['apps'] if isinstance(data, dict) else data
           bad = []
           skipped = 0
           for item in items:
