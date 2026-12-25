@@ -335,6 +335,11 @@
     <string name="game_compat_broken">不行</string>
     <string name="game_compat_fix_pending">修复待验</string>
     <string name="software_store">软件商店</string>
+    <string name="store_import">导入</string>
+    <string name="import_installing">正在导入…</string>
+    <string name="import_failed">导入失败（文件类型不支持？）</string>
+    <string name="import_started">已启动安装程序…</string>
+    <string name="import_choose_installer">选择要运行的安装程序</string>
     <string name="store_tab_all">商店</string>
     <string name="store_tab_installed">已安装</string>
     <string name="store_uninstall">卸载</string>

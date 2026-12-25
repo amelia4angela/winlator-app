@@ -1,6 +1,7 @@
 package com.winlator;
 
 import android.app.Activity;
+import android.net.Uri;
 import android.app.PictureInPictureParams;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -285,15 +286,83 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         super.attachBaseContext(LocaleHelper.setSystemLocale(newBase));
     }
 
+    private static final int IMPORT_PACKAGE_REQUEST_CODE = 1002;
+
+    /** 软件商店 →「导入安装」：选手机里的 exe / msi / zip（带数据的 zip 会解压后再列出来） */
+    public void startImportPackage() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        startActivityForResult(intent, IMPORT_PACKAGE_REQUEST_CODE);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == IMPORT_PACKAGE_REQUEST_CODE && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            handleImportPackage(data.getData());
+        }
         if (requestCode == MainActivity.EDIT_INPUT_CONTROLS_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
             if (editInputControlsCallback != null) {
                 editInputControlsCallback.run();
                 editInputControlsCallback = null;
             }
         }
+    }
+
+    private void handleImportPackage(final Uri uri) {
+        final PreloaderDialog preloaderDialog = new PreloaderDialog(this);
+        preloaderDialog.show(R.string.import_installing);
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            final File driveC = new File(container.getRootDir(), ".wine/drive_c");
+            final boolean[] ok = {false};
+            final java.util.concurrent.atomic.AtomicReference<java.util.List<String>> pathsRef = new java.util.concurrent.atomic.AtomicReference<>();
+            com.winlator.core.AppImporter.importPackage(this, uri, driveC, (success, installers) -> {
+                ok[0] = success;
+                pathsRef.set(installers);
+            });
+            final java.util.List<String> paths = pathsRef.get();
+            runOnUiThread(() -> {
+                preloaderDialog.close();
+                if (!ok[0] || paths == null || paths.isEmpty()) {
+                    AppUtils.showToast(this, R.string.import_failed);
+                    return;
+                }
+                if (paths.size() == 1) runImportedInstaller(paths.get(0));
+                else showImportedInstallerChooser(paths);
+            });
+        });
+    }
+
+    private void runImportedInstaller(String path) {
+        if (path.toLowerCase().endsWith(".msi")) {
+            winHandler.exec("msiexec", "/i \""+path+"\"");
+        }
+        else {
+            winHandler.exec(path, "");
+        }
+        AppUtils.showToast(this, R.string.import_started);
+    }
+
+    private void showImportedInstallerChooser(final java.util.List<String> paths) {
+        final ContentDialog dialog = new ContentDialog(this, R.layout.import_installer_dialog);
+        dialog.setTitle(R.string.import_choose_installer);
+        dialog.findViewById(R.id.BTConfirm).setVisibility(View.GONE);
+
+        android.widget.LinearLayout listView = dialog.findViewById(R.id.LLInstallerList);
+        for (String path : paths) {
+            android.widget.Button button = new android.widget.Button(this);
+            String[] parts = path.split("\\\\");
+            button.setText(parts[parts.length-1]);
+            button.setAllCaps(false);
+            button.setOnClickListener((v) -> {
+                dialog.dismiss();
+                runImportedInstaller(path);
+            });
+            listView.addView(button);
+        }
+        dialog.show();
     }
 
     @Override

@@ -68,6 +68,10 @@ public class SoftwareDownloadDialog extends ContentDialog {
             installedMode = true;
             if (catalog != null) renderItems(catalog);
         });
+        findViewById(R.id.BTStoreImport).setOnClickListener((v) -> {
+            dismiss();
+            if (activity != null) activity.startImportPackage();
+        });
 
         JSONArray initial = readCachedCatalog();
         if (initial == null) initial = readAssetCatalog();

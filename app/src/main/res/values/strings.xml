@@ -399,6 +399,11 @@
     <string name="game_compat_broken">Broken</string>
     <string name="game_compat_fix_pending">Fix pending</string>
     <string name="software_store">Software store</string>
+    <string name="store_import">Import</string>
+    <string name="import_installing">Importing…</string>
+    <string name="import_failed">Import failed (unsupported file?)</string>
+    <string name="import_started">Installer started…</string>
+    <string name="import_choose_installer">Choose installer</string>
     <string name="store_tab_all">Store</string>
     <string name="store_tab_installed">Installed / manage</string>
     <string name="store_uninstall">Uninstall</string>
