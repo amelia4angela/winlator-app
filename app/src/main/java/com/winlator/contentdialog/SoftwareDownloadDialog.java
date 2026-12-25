@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -15,6 +16,7 @@ import com.winlator.R;
 import com.winlator.XServerDisplayActivity;
 import com.winlator.core.AppUtils;
 import com.winlator.core.FileUtils;
+import com.winlator.core.ImageLoader;
 import com.winlator.xenvironment.RootFS;
 
 import org.json.JSONArray;
@@ -74,8 +76,8 @@ public class SoftwareDownloadDialog extends ContentDialog {
         setOnShowListener((d) -> {
             Window window = getWindow();
             if (window != null) {
-                int width = (int)(activity.getResources().getDisplayMetrics().widthPixels * 0.8f);
-                window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+                android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+                window.setLayout((int)(metrics.widthPixels * 0.92f), (int)(metrics.heightPixels * 0.85f));
             }
         });
     }
@@ -119,6 +121,18 @@ public class SoftwareDownloadDialog extends ContentDialog {
 
             tvName.setText(item.optString("name"));
             tvCategory.setText("");
+
+            final String iconUrl = item.optString("icon", "");
+            if (!iconUrl.isEmpty()) {
+                final ImageView ivIcon = row.findViewById(R.id.IVIcon);
+                ImageLoader.load(iconUrl, activity, (bitmap) -> {
+                    if (bitmap != null) {
+                        ivIcon.setImageBitmap(bitmap);
+                        ivIcon.setVisibility(View.VISIBLE);
+                        tvIcon.setVisibility(View.INVISIBLE);
+                    }
+                });
+            }
             tvDesc.setText(item.optString("desc"));
 
             final Button actionButton = row.findViewById(R.id.BTAction);

@@ -8,11 +8,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.winlator.R;
 import com.winlator.core.AppUtils;
+import com.winlator.core.ImageLoader;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -84,8 +86,8 @@ public class GameCompatDialog extends ContentDialog {
         setOnShowListener((d) -> {
             Window window = getWindow();
             if (window != null) {
-                int width = (int)(context.getResources().getDisplayMetrics().widthPixels * 0.85f);
-                window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+                android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+                window.setLayout((int)(metrics.widthPixels * 0.92f), (int)(metrics.heightPixels * 0.85f));
             }
         });
     }
@@ -144,6 +146,7 @@ public class GameCompatDialog extends ContentDialog {
                 row.put("s", item.optInt("one_star_pct", -1));
                 row.put("r", item.optInt("users_rendered_pct", -1));
                 row.put("q", item.optString("top_reason", ""));
+                row.put("a", item.optString("app_id", ""));
                 compact.put(row);
             }
             return compact.length() > 0 ? compact : null;
@@ -208,8 +211,17 @@ public class GameCompatDialog extends ContentDialog {
             TextView tvName = row.findViewById(R.id.TVName);
             TextView tvVerdict = row.findViewById(R.id.TVVerdict);
             TextView tvStats = row.findViewById(R.id.TVStats);
+            ImageView ivIcon = row.findViewById(R.id.IVIcon);
 
             tvName.setText(item.optString("n"));
+
+            String steamId = item.optString("a", "");
+            if (steamId.startsWith("STEAM_")) {
+                String appId = steamId.substring(6);
+                if (appId.matches("[0-9]+")) {
+                    ImageLoader.load(ivIcon, "https://cdn.cloudflare.steamstatic.com/steam/apps/"+appId+"/header.jpg");
+                }
+            }
 
             String verdict = item.optString("v");
             tvVerdict.setText(verdictLabel(verdict));
